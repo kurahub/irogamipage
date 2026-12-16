@@ -64,15 +64,16 @@
   #search { appearance: none; width: 100%; min-width: 0; height: 36px; padding: 6px 10px 6px 34px; border: 0; border-radius: 10px; background: #e9e9ed; color: var(--color-control-text); font-size: 16px }
   #search::placeholder { color: var(--color-muted-text); opacity: 1 }
   .folder-controls { display: flex; align-items: center; gap: 8px; min-width: 0 }
-  #folder-filter { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; padding: 3px; scrollbar-width: thin }
-  .tag-chip { position: relative; white-space: nowrap; padding: 6px 11px; border-radius: 0; background: transparent; color: var(--color-muted-text); font-size: 14px; font-weight: 700 }
+  #folder-filter { display: flex; align-items: center; gap: 6px; min-width: 0; overflow-x: auto; padding: 3px 3px 0; scrollbar-width: thin }
+  .tag-chip { position: relative; white-space: nowrap; padding: 6px 11px 9px; border-radius: 0; background: transparent; color: var(--color-muted-text); font-size: 14px; font-weight: 700 }
   .tag-chip[aria-pressed="true"] { color: var(--color-control-text) }
-  .tag-chip[aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 10px 1px; height: 2px; border-radius: 1px; background: currentColor }
+  .tag-chip[aria-pressed="true"]::after { content: ''; position: absolute; inset: auto 5px 0; height: 2px; border-radius: 1px; background: currentColor }
   #note-tags { display: flex; flex-wrap: wrap; gap: 6px }
   #note-tags:empty { display: none }
   #inline-tag { display: flex; gap: 6px; margin-top: 8px }
   #inline-tag input { flex: 1; min-width: 0 }
-  #manage-folders { flex-shrink: 0 }
+  #manage-folders { display: grid; place-items: center; flex: 0 0 44px; min-height: 40px; padding: 0; background: none; }
+  #manage-folders svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
   #folder-list { display: grid; gap: 8px; margin-block: 12px }
   .folder-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 6px }
   .folder-row input { min-width: 0 }
@@ -163,10 +164,9 @@
     header { position: fixed; inset: 0 var(--app-side) auto; z-index: 2; height: var(--header-height); margin: 0; padding: 0 12px 0 6px; gap: 4px; background: var(--color-mobile-bar); align-items: center }
     #settings { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; background: transparent; color: #696970; font-size: 24px; line-height: 1 }
     .toolbar { position: fixed; z-index: 3; top: var(--header-height); inset-inline: var(--app-side); height: var(--toolbar-height); padding: 6px 12px; background: var(--color-mobile-bar); border-bottom: 1px solid #0002; margin: 0; gap: 6px }
-    .folder-controls { width: 100%; height: 33px }
-    #manage-folders { padding: 7px 11px; font-size: 14px }
-    #sort { display: none; position: absolute; top: calc(100% + 6px); left: 12px; box-shadow: 0 3px 10px #0002 }
-    .toolbar.open #sort { display: block }
+    .folder-controls { width: 100%; height: 40px }
+    #list-settings { display: none; position: absolute; top: calc(100% + 6px); left: 12px; gap: 6px; padding: 8px; border-radius: 12px; background: var(--color-dialog); box-shadow: 0 3px 10px #0002 }
+    .toolbar.open #list-settings { display: grid }
     #count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     #board { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 }
     .note { min-height: 0; overflow: hidden; padding: calc(var(--app-viewport-width) * .033); gap: 0; border-radius: 0; box-shadow: inset -1px -1px #0000000d; color: var(--color-note-text); background: linear-gradient(var(--paper), var(--paper-end)) }
@@ -194,7 +194,7 @@
 </style>
 <main>
   <header>
-    <button id="settings" type="button" aria-label="一覧の設定" aria-controls="sort" aria-expanded="false">
+    <button id="settings" type="button" aria-label="一覧の設定" aria-controls="list-settings" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M10.3 2.5h3.4l.4 2.4 1.5.9 2.3-.9 1.7 2.9-1.9 1.6v1.8l1.9 1.6-1.7 2.9-2.3-.9-1.5.9-.4 2.4h-3.4l-.4-2.4-1.5-.9-2.3.9-1.7-2.9 1.9-1.6V9.4L4.4 7.8l1.7-2.9 2.3.9 1.5-.9z" transform="translate(0 1.7)"/>
         <circle cx="12" cy="12" r="3"/>
@@ -219,13 +219,18 @@
   <div class="toolbar" id="toolbar">
     <div class="folder-controls">
       <div id="folder-filter" role="group" aria-label="タグで絞り込む"></div>
-      <button type="button" id="manage-folders">タグ管理</button>
+      <button type="button" id="manage-folders" aria-label="タグを追加" aria-haspopup="dialog" aria-controls="folders-dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
+      </button>
     </div>
-    <select id="sort" aria-label="並び順">
-      <option value="recent">更新が新しい順</option>
-      <option value="oldest">作成が古い順</option>
-      <option value="color">付箋の色順</option>
-    </select>
+    <div id="list-settings">
+      <select id="sort" aria-label="並び順">
+        <option value="recent">更新が新しい順</option>
+        <option value="oldest">作成が古い順</option>
+        <option value="color">付箋の色順</option>
+      </select>
+      <button type="button" id="edit-folders" aria-haspopup="dialog" aria-controls="folders-dialog">タグ管理</button>
+    </div>
     <span id="count" aria-live="polite"></span>
   </div>
   <p id="status" role="status"></p>
@@ -240,11 +245,11 @@
   <p id="folder-message" role="status" hidden></p>
   <form id="folder-form">
     <label>新しいタグ名<input id="new-folder" maxlength="40" required></label>
-    <div class="actions">
-      <button id="close-folders" type="button">閉じる</button>
-      <button class="primary" type="submit">作成</button>
-    </div>
   </form>
+  <div class="actions">
+    <button id="close-folders" type="button">閉じる</button>
+    <button id="submit-folder" class="primary" type="submit" form="folder-form">作成</button>
+  </div>
 </dialog>
 <dialog id="detail" aria-label="付箋の詳細">
   <div class="detail-bar">
@@ -917,7 +922,7 @@
           renderFolders();
           renderTagFilter();
           render();
-          get('new-folder').focus();
+          (list.querySelector('input') ?? get('close-folders')).focus();
         }
       });
       row.append(name, rename, deleteFolder);
@@ -949,12 +954,19 @@
     event.preventDefault();
     addDraftTag();
   });
-  get('manage-folders').addEventListener('click', () => {
+  function openFolders(adding) {
+    get('folders-heading').textContent = adding ? 'タグを追加' : 'タグ管理';
+    get('folder-list').hidden = adding;
+    get('folder-form').hidden = !adding;
+    get('submit-folder').hidden = !adding;
     get('new-folder').value = '';
     get('folder-message').hidden = true;
-    renderFolders();
+    if (!adding) renderFolders();
     foldersDialog.showModal();
-  });
+    if (adding) get('new-folder').focus();
+  }
+  get('manage-folders').addEventListener('click', () => openFolders(true));
+  get('edit-folders').addEventListener('click', () => openFolders(false));
   get('close-folders').addEventListener('click', () => foldersDialog.close());
   get('folder-form').addEventListener('submit', event => {
     event.preventDefault();
@@ -962,9 +974,8 @@
     const name = folderName(input);
     if (name && storeNotes(notes, [...folders, { id: makeId(), name }])) {
       input.value = '';
-      renderFolders();
       renderTagFilter();
-      input.focus();
+      foldersDialog.close();
     }
   });
 
