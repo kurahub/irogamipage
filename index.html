@@ -5,6 +5,9 @@
 <title>いろの付箋</title>
 <style>
   :root {
+    --app-width: 520px;
+    --app-side: max(0px, calc((100% - var(--app-width)) / 2));
+    --app-viewport-width: min(100vw, var(--app-width));
     --color-accent: #58395c;
     --color-action: #8c9da8;
     --color-check-outline: #716483;
@@ -154,31 +157,35 @@
   #palette .swatch { margin: 0; background: linear-gradient(var(--paper), var(--paper-end)) }
   #settings { display: none }
   #settings svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round }
-  @media (max-width: 520px) {
+  @media screen {
     body { background: #f5f5f7 }
-    main { --header-height: 52px; --toolbar-height: 46px; padding: calc(var(--header-height) + var(--toolbar-height)) 0 calc(var(--create-button-inset) + max(44px, 15vw) + 16px) }
-    header { position: fixed; inset: 0 0 auto; z-index: 2; height: var(--header-height); margin: 0; padding: 0 12px 0 6px; gap: 4px; background: var(--color-mobile-bar); align-items: center }
+    main { --header-height: 52px; --toolbar-height: 46px; max-width: var(--app-width); min-height: 100dvh; background: #f5f5f7; padding: calc(var(--header-height) + var(--toolbar-height)) 0 calc(var(--create-button-inset) + max(44px, calc(var(--app-viewport-width) * .15)) + 16px) }
+    header { position: fixed; inset: 0 var(--app-side) auto; z-index: 2; height: var(--header-height); margin: 0; padding: 0 12px 0 6px; gap: 4px; background: var(--color-mobile-bar); align-items: center }
     #settings { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; background: transparent; color: #696970; font-size: 24px; line-height: 1 }
-    .toolbar { position: fixed; z-index: 3; top: var(--header-height); inset-inline: 0; height: var(--toolbar-height); padding: 6px 12px; background: var(--color-mobile-bar); border-bottom: 1px solid #0002; margin: 0; gap: 6px }
+    .toolbar { position: fixed; z-index: 3; top: var(--header-height); inset-inline: var(--app-side); height: var(--toolbar-height); padding: 6px 12px; background: var(--color-mobile-bar); border-bottom: 1px solid #0002; margin: 0; gap: 6px }
     .folder-controls { width: 100%; height: 33px }
     #manage-folders { padding: 7px 11px; font-size: 14px }
     #sort { display: none; position: absolute; top: calc(100% + 6px); left: 12px; box-shadow: 0 3px 10px #0002 }
     .toolbar.open #sort { display: block }
     #count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     #board { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 }
-    .note { min-height: 0; overflow: hidden; padding: 3.3vw; gap: 0; border-radius: 0; box-shadow: inset -1px -1px #0000000d; color: var(--color-note-text); background: linear-gradient(var(--paper), var(--paper-end)) }
+    .note { min-height: 0; overflow: hidden; padding: calc(var(--app-viewport-width) * .033); gap: 0; border-radius: 0; box-shadow: inset -1px -1px #0000000d; color: var(--color-note-text); background: linear-gradient(var(--paper), var(--paper-end)) }
     .note::after { display: none }
-    .preview, .note strong { min-height: 0; font-weight: 400; font-size: 3.4vw; line-height: 1.25 }
+    .preview, .note strong { min-height: 0; font-weight: 400; font-size: calc(var(--app-viewport-width) * .034); line-height: 1.25 }
     .preview { -webkit-line-clamp: 6 }
     .note strong { flex-shrink: 0 }
     .note time { display: none }
     .note:has(strong:empty) strong { display: none }
     .note:hover { transform: none }
-    .create-buttons { position: fixed; z-index: 1; right: var(--create-button-inset); bottom: var(--create-button-inset) }
-    #add { display: grid; place-items: center; width: max(44px, 15vw); aspect-ratio: 1; padding: 0; border-radius: 50%; box-shadow: var(--create-button-shadow) }
+    .create-buttons { position: fixed; z-index: 1; right: calc(var(--app-side) + var(--create-button-inset)); bottom: var(--create-button-inset) }
+    #add { display: grid; place-items: center; width: max(44px, calc(var(--app-viewport-width) * .15)); aspect-ratio: 1; padding: 0; border-radius: 50%; box-shadow: var(--create-button-shadow) }
     #add { background: var(--color-action) }
-    #add svg { width: max(24px, 8vw); height: auto }
+    #add svg { width: max(24px, calc(var(--app-viewport-width) * .08)); height: auto }
     #add span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+    #detail { width: 100%; max-width: var(--app-width); margin-inline: auto }
+  }
+  @media (min-width: 521px) {
+    body { background: #e9e9ed }
   }
   @media (prefers-reduced-motion: reduce) {
     .note { transition: none }
@@ -798,7 +805,7 @@
     }
     detail.classList.add('pushing');
     const timing = { duration: 250, easing: 'ease-out', fill: 'both' };
-    const listFrames = [{ transform: 'translateX(0)' }, { transform: 'translateX(-100vw)' }];
+    const listFrames = [{ transform: 'translateX(0)' }, { transform: 'translateX(-100%)' }];
     const detailFrames = [{ transform: 'translateX(100%)' }, { transform: 'translateX(0)' }];
     if (returning) {
       listFrames.reverse();
