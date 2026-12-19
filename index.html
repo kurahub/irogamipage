@@ -18,7 +18,8 @@
     --color-muted-text: #68686f;
     --color-mobile-bar: #f8f8f9;
     --create-button-inset: 20px;
-    --create-button-gap: 10px;
+    --create-button-gap: 14px;
+    --create-button-bottom: calc(env(safe-area-inset-bottom, 16px) + 16px);
     --create-checklist-size: 42px;
     --create-icon-size: 21px;
     --create-button-shadow: 0 4px 9px #0002;
@@ -28,7 +29,7 @@
   }
   * { box-sizing: border-box }
   [hidden] { display: none !important }
-  .create-buttons { display: flex; align-items: center; gap: var(--create-button-gap) }
+  .create-buttons { display: flex; flex-direction: column-reverse; align-items: center; gap: var(--create-button-gap) }
   #create-checklist {     display: grid;
     place-items: center;
     width: var(--create-checklist-size);
@@ -37,10 +38,7 @@
     border-radius: 50%;
     background: var(--color-action);
     color: white;
-    box-shadow: var(--create-button-shadow);
-        bottom: -6px;
-    position: relative;
-    right: -2px; }
+    box-shadow: var(--create-button-shadow); }
   .create-buttons svg { width: var(--create-icon-size); height: var(--create-icon-size); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
   #add { display: flex; align-items: center; gap: 5px }
   .detail-item-input { display: grid; grid-template-columns: var(--checklist-icon-size) minmax(0, 1fr); align-items: center; gap: var(--checklist-column-gap); min-height: var(--checklist-row-height) }
@@ -94,18 +92,22 @@
   #manage-folders svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
   #folder-list { display: grid; gap: 8px; margin-block: 12px }
   #folders-dialog.tag-edit-sheet {
+    --tag-sheet-background: #f2f2f7;
+    --tag-name-inset: 52px;
     position: fixed;
     inset: auto 0 0;
     width: min(100%, var(--app-width));
     max-width: none;
     height: min(90dvh, 760px);
     margin: 0 auto;
-    padding: 16px 18px max(20px, env(safe-area-inset-bottom));
+    padding: 0 16px max(20px, env(safe-area-inset-bottom));
     border: 0;
-    border-radius: 28px 28px 0 0;
-    background: #f6eff5;
+    border-radius: 20px 20px 0 0;
+    background: var(--tag-sheet-background);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
     overscroll-behavior: contain;
   }
+  #folders-dialog.tag-edit-sheet::backdrop { background: rgba(0, 0, 0, .22) }
   .tag-edit-sheet[open] { animation: tag-edit-in 220ms ease-out }
   @keyframes tag-edit-in { from { transform: translateY(100%) } }
   .tag-edit-sheet .folders-heading-row {
@@ -116,21 +118,25 @@
     grid-template-columns: 44px minmax(0, 1fr) 44px;
     align-items: center;
     gap: 8px;
-    background: #f6eff5;
+    min-height: 56px;
+    background: var(--tag-sheet-background);
   }
-  .tag-edit-sheet #folders-heading { grid-column: 2; margin: 0; font-size: 17px; text-align: center }
-  #close-folder-editor { grid-column: 1; grid-row: 1; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #eadbea; color: var(--color-accent); font-size: 26px; line-height: 1 }
+  .tag-edit-sheet #folders-heading { grid-column: 2; margin: 0; color: #1c1c1e; font-size: 17px; font-weight: 600; text-align: center }
+  #close-folder-editor { grid-column: 1; grid-row: 1; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border-radius: 50%; background: rgba(118, 118, 128, .12); color: #636366 }
+  #close-folder-editor svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round }
   #close-folder-editor:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
-  #folder-edit-help { margin: 8px 4px 12px; color: var(--color-muted-text); font-size: 13px }
-  .tag-edit-sheet #folder-list { gap: 0; padding: 0 8px; border-radius: 20px; background: white }
+  #folder-edit-help { margin: 12px 0 8px; color: #8e8e93; font-size: 13px }
+  .tag-edit-sheet #folder-list { gap: 0; margin: 0; border-radius: 12px; overflow: hidden; background: white }
   .tag-edit-sheet #folder-list > p { margin: 0; padding: 16px 8px; color: var(--color-muted-text) }
-  .folder-row { position: relative; display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; min-height: 54px }
-  .folder-row + .folder-row::before { content: ''; position: absolute; inset: 0 8px auto 48px; height: 1px; background: #eee5ed; pointer-events: none }
-  .folder-row input { min-width: 0; padding: 8px 4px; border: 0; background: transparent; font-size: 16px }
+  .folder-row { position: relative; display: grid; grid-template-columns: var(--tag-name-inset) minmax(0,1fr) 48px; align-items: center; min-height: 48px }
+  .folder-row + .folder-row::before { content: ''; position: absolute; inset: 0 0 auto var(--tag-name-inset); border-top: .5px solid #c6c6c8; pointer-events: none }
+  .folder-row input { min-width: 0; padding: 8px 0; border: 0; background: transparent; color: #1c1c1e; font-size: 17px }
   .folder-row input:focus-visible, .folder-row button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
   .folder-delete, .folder-reorder { min-width: 44px; min-height: 44px; padding: 0; background: transparent }
-  .folder-delete { color: white; font-size: 18px; line-height: 1; background: radial-gradient(circle 10px at center, var(--color-error) 99%, transparent) }
-  .folder-reorder { color: var(--color-muted-text); font-size: 22px; touch-action: none; cursor: grab }
+  .folder-delete { display: grid; align-items: center; justify-items: start; padding-left: 16px }
+  .folder-delete svg { width: 22px; height: 22px }
+  .folder-reorder { display: grid; place-items: center; color: #c7c7cc; touch-action: none; cursor: grab }
+  .folder-reorder svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round }
   .folder-row.folder-drop-target { background: #eee2ef }
   #folder-message { color: var(--color-error) }
   #count { color: #635768; white-space: nowrap }
@@ -231,33 +237,68 @@
   #settings { display: none }
   #settings svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round }
   #list-settings {
+    --drawer-background: #fff;
+    --drawer-text: #26232a;
+    --drawer-rule: rgba(0, 0, 0, .1);
+    --drawer-active: rgba(0, 0, 0, .05);
+    --drawer-list-inset: 12px;
+    --drawer-row-inset: 16px;
     position: fixed;
     inset: 0 auto 0 var(--app-side);
-    width: min(308px, calc(100% - 44px));
+    width: min(calc(var(--app-viewport-width) * .8), 320px);
     height: 100dvh;
     max-height: none;
     margin: 0;
-    padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    padding: 0 0 max(12px, env(safe-area-inset-bottom));
+    padding-top: max(16px, env(safe-area-inset-top, 16px));
     border: 0;
-    border-radius: 0 20px 20px 0;
+    border-right: .5px solid var(--drawer-rule);
+    border-radius: 0;
+    background: var(--drawer-background);
+    color: var(--drawer-text);
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif;
+    -webkit-tap-highlight-color: transparent;
     overscroll-behavior: contain;
+    transform: translateX(-100%);
+    clip-path: inset(0 0 0 100%);
   }
-  #list-settings[open] { animation: tag-drawer-in 200ms ease-out }
-  @keyframes tag-drawer-in { from { transform: translateX(-100%) } }
-  .tag-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px }
-  .tag-menu-heading h2 { margin: 0; font-size: 18px }
-  #edit-folders { min-width: 44px; min-height: 44px; padding: 0 8px; background: transparent; color: var(--color-accent) }
-  #tag-menu { display: grid; gap: 4px }
-  #tag-menu .tag-chip { min-height: 44px; padding: 10px 14px; border-radius: 10px; text-align: left; white-space: normal; overflow-wrap: anywhere }
-  #tag-menu .tag-chip[aria-pressed="true"] { background: #eee2ef; color: var(--color-accent) }
-  #tag-menu .tag-chip[aria-pressed="true"]::after { display: none }
-  #list-settings :focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
+  #list-settings::backdrop { background: transparent }
+  #list-settings[open] { display: block; transform: translateX(0); clip-path: inset(0) }
+  @supports (transition-behavior: allow-discrete) {
+    #list-settings { transition: transform .3s cubic-bezier(.2, .8, .2, 1), clip-path .3s cubic-bezier(.2, .8, .2, 1), display .3s allow-discrete, overlay .3s allow-discrete }
+    @starting-style {
+      #list-settings[open] { transform: translateX(-100%); clip-path: inset(0 0 0 100%) }
+    }
+  }
+  @supports not (transition-behavior: allow-discrete) {
+    #list-settings[open] { animation: drawer-in .3s cubic-bezier(.2, .8, .2, 1) }
+    @keyframes drawer-in { from { transform: translateX(-100%); clip-path: inset(0 0 0 100%) } }
+  }
+  .drawer-main-menu, #tag-menu, .drawer-settings-menu { display: grid; padding-inline: var(--drawer-list-inset) }
+  .drawer-settings-menu::before { content: ''; margin-top: 8px; border-top: .5px solid #e5e5ea }
+  #tag-menu-rows { display: grid }
+  .drawer-main-menu { margin-bottom: 18px }
+  .tag-menu-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 var(--drawer-list-inset) 0 calc(var(--drawer-list-inset) + var(--drawer-row-inset)) }
+  .tag-menu-heading h2 { margin: 0; color: #8e8e93; font-size: 14px; font-weight: 600 }
+  #edit-folders { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0 8px; background: transparent; color: #007aff; font-size: 15px }
+  #list-settings svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+  #list-settings .tag-chip { display: flex; align-items: center; gap: 16px; min-height: 50px; padding: 8px var(--drawer-row-inset); border-radius: 24px; color: inherit; font-size: 16px; font-weight: 400; text-align: left; white-space: normal; overflow-wrap: anywhere }
+  #list-settings .drawer-main-menu .tag-chip, #list-settings .drawer-settings-menu .tag-chip { min-height: 48px }
+  #trash-list { display: grid; gap: 8px; margin-block: 12px }
+  .trash-row { display: flex; align-items: center; justify-content: space-between; gap: 12px }
+  .trash-row span { min-width: 0; overflow-wrap: anywhere }
+  .trash-row button { flex: none }
+  #list-settings .tag-chip[aria-pressed="true"]::after { display: none }
+  #list-settings button:active { background: var(--drawer-active) }
+  #list-settings :focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--color-action) }
   @media screen {
     body { background: #f5f5f7 }
-    main { --header-height: 52px; --toolbar-height: 46px; max-width: var(--app-width); min-height: 100dvh; background: #f5f5f7; padding: calc(var(--header-height) + var(--toolbar-height)) 0 calc(var(--create-button-inset) + max(44px, calc(var(--app-viewport-width) * .15)) + 16px) }
+    main { --header-height: 52px; --toolbar-height: 46px; max-width: var(--app-width); min-height: 100dvh; background: #f5f5f7; padding: calc(var(--header-height) + var(--toolbar-height)) 0 calc(var(--create-button-bottom) + max(44px, calc(var(--app-viewport-width) * .15)) + var(--create-checklist-size) + var(--create-button-gap) + 16px) }
     header { position: fixed; inset: 0 var(--app-side) auto; z-index: 2; height: var(--header-height); margin: 0; padding: 0 12px 0 6px; gap: 4px; background: var(--color-mobile-bar); align-items: center }
     #settings { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; background: transparent; color: #696970; font-size: 24px; line-height: 1 }
     .toolbar { position: fixed; z-index: 3; top: var(--header-height); inset-inline: var(--app-side); height: var(--toolbar-height); padding: 6px 12px; background: var(--color-mobile-bar); border-bottom: 1px solid #0002; margin: 0; gap: 6px }
+    main:not(:has(.folder-controls)) { --toolbar-height: 0px }
+    .toolbar:not(:has(.folder-controls)) { padding: 0; border: 0 }
     .folder-controls { width: 100%; height: 40px }
     #count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     #board { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 }
@@ -269,7 +310,7 @@
     .note time { display: none }
     .note:has(strong:empty) strong { display: none }
     .note:hover { transform: none }
-    .create-buttons { position: fixed; z-index: 1; right: calc(var(--app-side) + var(--create-button-inset)); bottom: var(--create-button-inset) }
+    .create-buttons { position: fixed; z-index: 1; right: calc(var(--app-side) + var(--create-button-inset)); bottom: var(--create-button-bottom) }
     #add { display: grid; place-items: center; width: max(44px, calc(var(--app-viewport-width) * .15)); aspect-ratio: 1; padding: 0; border-radius: 50%; box-shadow: var(--create-button-shadow) }
     #add { background: var(--color-action) }
     #add svg { width: max(24px, calc(var(--app-viewport-width) * .08)); height: auto }
@@ -281,7 +322,7 @@
   }
   @media (prefers-reduced-motion: reduce) {
     .tag-edit-sheet[open] { animation: none }
-    #list-settings[open] { animation: none }
+    #list-settings, #list-settings[open] { animation: none; transition: none }
     .note { transition: none }
     #color-sheet[open] { animation: none }
   }
@@ -301,25 +342,27 @@
     </div>
     <button id="close-search" type="button" aria-label="検索を閉じる" hidden>×</button>
     <div class="create-buttons">
+      <button class="primary" id="add" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
+        <span>新規メモ作成</span>
+      </button>
       <button id="create-checklist" type="button" aria-label="チェックリスト作成" title="チェックリスト作成">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           <rect x="3.5" y="3.5" width="17" height="17" rx="4"/>
           <path d="m7.5 12 3 3 6-6.5"/>
         </svg>
       </button>
-      <button class="primary" id="add" type="button">
-        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
-        <span>新規メモ作成</span>
-      </button>
     </div>
   </header>
   <div class="toolbar" id="toolbar">
+    <!--
     <div class="folder-controls">
       <div id="folder-filter" role="group" aria-label="タグで絞り込む"></div>
       <button type="button" id="manage-folders" aria-label="タグを追加" aria-haspopup="dialog" aria-controls="folders-dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
       </button>
     </div>
+    -->
     <span id="count" aria-live="polite"></span>
   </div>
   <p id="status" role="status"></p>
@@ -328,19 +371,48 @@
     <p id="empty" hidden></p>
   </div>
 </main>
-<dialog id="list-settings" aria-labelledby="tag-menu-title">
+<dialog id="list-settings" aria-label="メニュー">
+  <nav class="drawer-main-menu" aria-label="付箋">
+    <button id="drawer-notes" class="tag-chip" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7m-7 4h7"/></svg>メモ</button>
+    <button id="drawer-trash" class="tag-chip" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M9 5V2h6v3M5 5l1.4 16h11.2L19 5M9 8l.5 10m4-10-.5 10"/></svg>ゴミ箱</button>
+  </nav>
   <div class="tag-menu-heading">
     <h2 id="tag-menu-title">タグ一覧</h2>
-    <button id="edit-folders" type="button" aria-haspopup="dialog" aria-controls="folders-dialog" autofocus>編集</button>
+    <button id="edit-folders" type="button" aria-haspopup="dialog" aria-controls="folders-dialog">編集</button>
   </div>
-  <nav id="tag-menu" aria-labelledby="tag-menu-title"></nav>
+  <nav id="tag-menu" aria-labelledby="tag-menu-title">
+    <div id="tag-menu-rows"></div>
+    <button id="drawer-add-tag" class="tag-chip" type="button" aria-haspopup="dialog" aria-controls="folders-dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>タグ追加
+    </button>
+  </nav>
+  <nav class="drawer-settings-menu" aria-label="設定">
+    <button id="drawer-settings" class="tag-chip" type="button" aria-haspopup="dialog" aria-controls="preferences-dialog">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 3-.6 2.2-1.7 1-2.2-.6-2 3.4 1.7 1.6v2l-1.7 1.6 2 3.4 2.2-.6 1.7 1 .6 2.2h4l.6-2.2 1.7-1 2.2.6 2-3.4-1.7-1.6v-2l1.7-1.6-2-3.4-2.2.6-1.7-1L14 3z"/><circle cx="12" cy="11.6" r="3"/></svg>設定
+    </button>
+  </nav>
+</dialog>
+<dialog id="preferences-dialog" aria-labelledby="preferences-heading">
+  <h2 id="preferences-heading">設定</h2>
+  <form method="dialog">
+    <button id="preferences-tags" type="button" aria-haspopup="dialog" aria-controls="folders-dialog">タグの並び替え・編集</button>
+    <div class="actions"><button>閉じる</button></div>
+  </form>
+</dialog>
+<dialog id="trash-dialog" aria-labelledby="trash-heading">
+  <h2 id="trash-heading">ゴミ箱</h2>
+  <div id="trash-list"></div>
+  <p id="trash-status" role="status" hidden></p>
+  <form method="dialog" class="actions"><button>閉じる</button></form>
 </dialog>
 <dialog id="folders-dialog" aria-labelledby="folders-heading">
   <div class="folders-heading-row">
-    <button id="close-folder-editor" type="button" aria-label="閉じる" hidden>×</button>
+    <button id="close-folder-editor" type="button" aria-label="閉じる" hidden>
+      <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="m4 4 8 8m0-8-8 8"/></svg>
+    </button>
     <h2 id="folders-heading">タグ管理</h2>
   </div>
-  <p id="folder-edit-help" hidden>タグ名をタップして編集、右端をドラッグして並び替え</p>
+  <p id="folder-edit-help" hidden>項目をタップするとタグ名を編集できます</p>
   <div id="folder-list"></div>
   <p id="folder-message" role="status" hidden></p>
   <form id="folder-form">
@@ -486,6 +558,7 @@
     return { id: 'example-' + index, title, body, color, created: timestamp, updated: timestamp };
   });
   let folders = [];
+  let trashedNotes = [];
   try {
     const stored = localStorage.getItem(key);
     if (stored !== null) {
@@ -495,6 +568,7 @@
       } else if (Array.isArray(saved?.notes) && Array.isArray(saved.tags ?? saved.folders)) {
         notes = saved.notes;
         folders = saved.tags ?? saved.folders;
+        trashedNotes = Array.isArray(saved.trash) ? saved.trash : [];
       } else {
         throw new Error('Invalid data');
       }
@@ -526,27 +600,35 @@
   }
 
   function renderTagFilter() {
-    const scroll = folderFilter.scrollLeft;
+    const scroll = folderFilter?.scrollLeft ?? 0;
     const options = [{ id: '', name: 'すべて' }, ...folders];
-    const tagMenu = get('tag-menu');
-    folderFilter.replaceChildren();
+    const tagMenu = get('tag-menu-rows');
+    folderFilter?.replaceChildren();
     tagMenu.replaceChildren();
     for (const tag of options) {
-      folderFilter.append(tagChip(tag.name, selectedTag === tag.id, () => {
+      folderFilter?.append(tagChip(tag.name, selectedTag === tag.id, () => {
         selectedTag = selectedTag === tag.id ? '' : tag.id;
         renderTagFilter();
         render();
         folderFilter.children[options.indexOf(tag)].focus({ preventScroll: true });
       }));
-      const menuLabel = tag.id ? '# ' + tag.name : tag.name;
-      tagMenu.append(tagChip(menuLabel, selectedTag === tag.id, () => {
+      if (!tag.id) continue;
+      const row = tagChip(tag.name, selectedTag === tag.id, () => {
         selectedTag = tag.id;
         renderTagFilter();
         render();
         get('list-settings').close();
-      }));
+      });
+      const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      icon.setAttribute('viewBox', '0 0 24 24');
+      icon.setAttribute('aria-hidden', 'true');
+      const path = document.createElementNS(icon.namespaceURI, 'path');
+      path.setAttribute('d', 'M3 5h8l9 9-6 6-9-9V5zm5 3h.01');
+      icon.append(path);
+      row.prepend(icon);
+      tagMenu.append(row);
     }
-    folderFilter.scrollLeft = scroll;
+    if (folderFilter) folderFilter.scrollLeft = scroll;
   }
 
   function switchTag(direction) {
@@ -556,13 +638,15 @@
     selectedTag = ids[next];
     renderTagFilter();
     render();
-    const tab = folderFilter.children[next];
-    const tabBounds = tab.getBoundingClientRect();
-    const rowBounds = folderFilter.getBoundingClientRect();
-    if (tabBounds.left < rowBounds.left) {
-      folderFilter.scrollLeft += tabBounds.left - rowBounds.left - 3;
-    } else if (tabBounds.right > rowBounds.right) {
-      folderFilter.scrollLeft += tabBounds.right - rowBounds.right + 3;
+    const tab = folderFilter?.children[next];
+    if (tab) {
+      const tabBounds = tab.getBoundingClientRect();
+      const rowBounds = folderFilter.getBoundingClientRect();
+      if (tabBounds.left < rowBounds.left) {
+        folderFilter.scrollLeft += tabBounds.left - rowBounds.left - 3;
+      } else if (tabBounds.right > rowBounds.right) {
+        folderFilter.scrollLeft += tabBounds.right - rowBounds.right + 3;
+      }
     }
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
       (board.children.length ? board : get('empty')).animate([
@@ -1026,12 +1110,13 @@
     get(panelId).hidden = !expanded;
   }
 
-  function storeNotes(nextNotes, nextFolders = folders) {
+  function storeNotes(nextNotes, nextFolders = folders, nextTrash = trashedNotes) {
     try {
-      localStorage.setItem(key, JSON.stringify({ notes: nextNotes, tags: nextFolders }));
+      localStorage.setItem(key, JSON.stringify({ notes: nextNotes, tags: nextFolders, trash: nextTrash }));
     } catch {
       const message = colorSheet.open ? get('color-message')
         : foldersDialog.open ? get('folder-message')
+        : get('trash-dialog').open ? get('trash-status')
         : detail.open ? get('detail-status') : dialog.open ? error : get('status');
       message.textContent = 'ブラウザに保存できませんでした。設定や空き容量を確認してください。';
       message.hidden = false;
@@ -1040,7 +1125,41 @@
     get('status').textContent = '';
     notes = nextNotes;
     folders = nextFolders;
+    trashedNotes = nextTrash;
     return true;
+  }
+
+  function moveToTrash(note) {
+    return storeNotes(notes.filter(item => item.id !== note.id), folders, [note, ...trashedNotes]);
+  }
+
+  function renderTrash() {
+    const list = get('trash-list');
+    list.replaceChildren();
+    if (!trashedNotes.length) {
+      list.textContent = 'ゴミ箱は空です。';
+      return;
+    }
+    for (const note of trashedNotes) {
+      const row = document.createElement('div');
+      const label = document.createElement('span');
+      const restore = document.createElement('button');
+      row.className = 'trash-row';
+      label.textContent = (note.title || note.body || note.items?.[0]?.text || '無題').trim().slice(0, 80);
+      restore.type = 'button';
+      restore.textContent = '復元';
+      restore.setAttribute('aria-label', label.textContent + 'を復元');
+      restore.addEventListener('click', () => {
+        const restored = { ...note, tagIds: tagsOf(note).filter(id => folders.some(folder => folder.id === id)) };
+        if (!storeNotes([...notes, restored], folders, trashedNotes.filter(item => item.id !== note.id))) return;
+        get('trash-status').hidden = true;
+        renderTrash();
+        render();
+        (list.querySelector('button') ?? get('trash-dialog').querySelector('form button')).focus();
+      });
+      row.append(label, restore);
+      list.append(row);
+    }
   }
 
   function save(nextNotes, nextTags = folders) {
@@ -1087,10 +1206,10 @@
       name.setAttribute('aria-label', folder.name + 'のタグ名');
       deleteFolder.type = reorder.type = 'button';
       deleteFolder.className = 'folder-delete';
-      deleteFolder.textContent = '−';
+      deleteFolder.innerHTML = '<svg viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="11" fill="#ff3b30"/><path d="M6 11h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>';
       deleteFolder.setAttribute('aria-label', folder.name + 'を削除');
       reorder.className = 'folder-reorder';
-      reorder.textContent = '≡';
+      reorder.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 6h14M3 10h14M3 14h14"/></svg>';
       reorder.setAttribute('aria-label', folder.name + 'を移動（上下矢印キー）');
       name.addEventListener('change', () => {
         const updated = folderName(name, folder.id);
@@ -1213,7 +1332,13 @@
     foldersDialog.showModal();
     (adding ? get('new-folder') : get('close-folder-editor')).focus();
   }
-  get('manage-folders').addEventListener('click', () => openFolders(true));
+  get('manage-folders')?.addEventListener('click', () => openFolders(true));
+  get('drawer-add-tag').addEventListener('click', () => openFolders(true));
+  get('drawer-settings').addEventListener('click', () => get('preferences-dialog').showModal());
+  get('preferences-tags').addEventListener('click', () => {
+    get('preferences-dialog').close();
+    openFolders(false);
+  });
   get('edit-folders').addEventListener('click', () => openFolders(false));
   get('close-folders').addEventListener('click', () => foldersDialog.close());
   get('close-folder-editor').addEventListener('click', () => foldersDialog.close());
@@ -1438,7 +1563,7 @@
       return;
     }
     if (!window.confirm('この付箋を削除しますか？')) return;
-    if (storeNotes(notes.filter(note => note.id !== openedNote.id))) {
+    if (moveToTrash(notes.find(note => note.id === openedNote.id))) {
       detail.close();
       render();
     }
@@ -1490,6 +1615,19 @@
     setSearchOpen(false);
   });
   const tagDrawer = get('list-settings');
+  get('drawer-notes').addEventListener('click', () => {
+    selectedTag = '';
+    renderTagFilter();
+    render();
+    tagDrawer.close();
+  });
+  get('drawer-trash').addEventListener('click', () => {
+    renderTrash();
+    get('trash-status').hidden = true;
+    tagDrawer.close();
+    get('trash-dialog').showModal();
+  });
+  get('trash-dialog').addEventListener('close', () => get('settings').focus({ preventScroll: true }));
   get('settings').addEventListener('click', () => {
     tagDrawer.showModal();
     get('settings').setAttribute('aria-expanded', 'true');
@@ -1500,8 +1638,8 @@
   });
   tagDrawer.addEventListener('click', event => {
     if (event.target !== tagDrawer) return;
-    const { left, right } = tagDrawer.getBoundingClientRect();
-    if (event.clientX < left || event.clientX > right) tagDrawer.close();
+    const { left, right, top, bottom } = tagDrawer.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right || event.clientY < top || event.clientY > bottom) tagDrawer.close();
   });
   function createNote(type) {
     const now = Date.now();
@@ -1524,7 +1662,11 @@
   get('add-item').addEventListener('click', () => focusNewDraftItem());
   get('cancel').addEventListener('click', () => dialog.close());
   remove.addEventListener('click', () => {
-    if (active && window.confirm('この付箋を削除しますか？')) save(notes.filter(note => note.id !== active.id));
+    if (active && window.confirm('この付箋を削除しますか？') && moveToTrash(active)) {
+      dialog.close();
+      render();
+      get('add').focus();
+    }
   });
   dialog.querySelector('form').addEventListener('submit', event => {
     event.preventDefault();
