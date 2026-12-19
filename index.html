@@ -126,7 +126,13 @@
   #close-folder-editor svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round }
   #close-folder-editor:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
   #folder-edit-help { margin: 12px 0 8px; color: #8e8e93; font-size: 13px }
-  .tag-edit-sheet #folder-list { gap: 0; margin: 0; border-radius: 12px; overflow: hidden; background: white }
+  #folder-edit-card { border-radius: 12px; overflow: hidden; background: white }
+  .tag-edit-sheet #folder-list { gap: 0; margin: 0 }
+  .folder-add-row { position: relative; display: grid; grid-template-columns: var(--tag-name-inset) minmax(0, 1fr); align-items: center; min-height: 50px }
+  .folder-add-row::after { content: ''; position: absolute; inset: auto 0 0 var(--tag-name-inset); border-top: .5px solid rgba(60, 60, 67, .18); pointer-events: none }
+  .folder-add-row svg { grid-area: 1 / 1; width: 22px; height: 22px; margin-left: 16px; z-index: 1; pointer-events: none }
+  #folder-add-inline { grid-area: 1 / 1 / 2 / 3; min-height: 50px; padding: 0 12px 0 var(--tag-name-inset); border-radius: 0; background: transparent; color: #007aff; font-size: 17px; text-align: left }
+  #folder-inline-name { grid-area: 1 / 2; min-width: 0; min-height: 50px; padding: 0 12px 0 0; border: 0; border-radius: 0; outline: none; background: transparent; color: #1c1c1e; caret-color: #007aff; font-size: 17px }
   .tag-edit-sheet #folder-list > p { margin: 0; padding: 16px 8px; color: var(--color-muted-text) }
   .folder-row { position: relative; display: grid; grid-template-columns: var(--tag-name-inset) minmax(0,1fr) 48px; align-items: center; min-height: 48px }
   .folder-row + .folder-row::before { content: ''; position: absolute; inset: 0 0 auto var(--tag-name-inset); border-top: .5px solid #c6c6c8; pointer-events: none }
@@ -206,10 +212,15 @@
   .detail-footer { padding: 8px 18px max(18px, env(safe-area-inset-bottom)); gap: 0 }
   .detail-bar button, .detail-footer button { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 6px; background: transparent }
   .detail-bar svg { width: clamp(22px, 5.5vw, 29px); height: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
-  #back { margin-right: auto }
+  .detail-header-main { display: flex; align-items: center; gap: 6px; flex: 1; min-width: 0; overflow: hidden }
+  .detail-bar > button { flex-shrink: 0 }
+  #back { flex-shrink: 0; width: 40px; height: 40px }
+  #detail-title-input { flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; outline: none; background: transparent; color: #1c1c1e; caret-color: #007aff; font: 700 18px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+  #detail-title-input:focus { text-overflow: clip }
+  #detail-title-input::placeholder { color: rgba(60, 60, 67, .3); font-weight: 600 }
+  #detail.dark-paper #detail-title-input { color: white }
+  #detail.dark-paper #detail-title-input::placeholder { color: rgba(255, 255, 255, .55) }
   #detail-content { flex: 1; overflow: auto; padding: 8px clamp(16px, 4.8vw, 36px); font-size: calc(clamp(17px, 4.6vw, 25px) * var(--text-scale, 1)); line-height: 1.55; overflow-wrap: anywhere; touch-action: pan-y pinch-zoom }
-  #detail-text { margin: 0; white-space: pre-wrap }
-  #detail-text:empty { display: none }
   #detail-content:has(#detail-memo:not([hidden])) { display: flex; flex-direction: column; min-height: 0 }
   #detail-memo { flex: 1; width: 100%; min-height: 0; padding: 0; border: 0; background: transparent; font: inherit; line-height: inherit; resize: none; border-radius: 0 }
   #detail-color span { width: 24px; height: 24px; border-radius: 50%; border: 2px solid currentColor; background: linear-gradient(var(--paper), var(--paper-end)) }
@@ -217,8 +228,50 @@
   #detail-add-item { display: flex; align-items: center; gap: var(--checklist-column-gap); min-height: var(--checklist-row-height); padding: 0; background: transparent; color: var(--color-muted-text) }
   #detail-add-item svg { width: var(--checklist-icon-size); height: var(--checklist-icon-size); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round }
   #detail-status { margin: 0 18px 8px }
-  #detail-options { position: absolute; z-index: 1; border-radius: 12px; background: var(--color-dialog); padding: 9px; box-shadow: 0 4px 12px #0002 }
+  #detail-options { position: absolute; z-index: 1; border: .5px solid rgba(0,0,0,.1); border-radius: 14px; background: rgba(255,255,255,.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); padding: 4px; color: #1c1c1e; box-shadow: 0 10px 30px rgba(0,0,0,.12) }
   #detail-options { top: 100%; right: 10px }
+  #detail-options button { display: flex; align-items: center; gap: 10px; width: 100%; white-space: nowrap; padding-inline: 12px }
+  #detail-options button:active, .reminder-row button:active { background: #f2f2f7 }
+  #detail-options svg, #reminder-sheet svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+  #reminder-sheet { --reminder-blue: #007aff; position: fixed; inset: auto 0 0; width: min(100%, var(--app-width)); max-width: none; max-height: 94dvh; margin: 0 auto; padding: 0 0 max(16px, env(safe-area-inset-bottom)); border: 0; border-radius: 22px 22px 0 0; background: #f2f2f7; color: #1c1c1e; font: 16px -apple-system, BlinkMacSystemFont, "Hiragino Sans", sans-serif; overscroll-behavior: contain }
+  #reminder-sheet[open] { animation: reminder-slide-in .35s cubic-bezier(.32,.72,0,1) }
+  #reminder-sheet::backdrop { background: rgba(0,0,0,.24) }
+  @keyframes reminder-slide-in { from { transform: translateY(100%) } }
+  @media (prefers-reduced-motion: reduce) { #reminder-sheet[open] { animation: none } }
+  #reminder-form { gap: 0 }
+  .reminder-header { position: sticky; top: 0; z-index: 1; display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; min-height: 56px; padding: 0 16px; background: #f2f2f7 }
+  .reminder-header h2 { font-size: 17px; font-weight: 600; text-align: center }
+  .reminder-header button { padding: 0; min-height: 44px; background: transparent }
+  .reminder-header button:first-child { display: grid; place-items: center }
+  .reminder-header button:first-child svg { box-sizing: content-box; width: 16px; height: 16px; padding: 8px; border-radius: 50%; background: rgba(118,118,128,.12) }
+  .reminder-header button:last-child { color: var(--reminder-blue); font-size: 17px; font-weight: 600 }
+  .reminder-body { display: grid; gap: 16px; padding: 0 16px }
+  .reminder-card { overflow: hidden; border-radius: 12px; background: white }
+  .reminder-delete-card { margin-top: 8px; margin-bottom: calc(env(safe-area-inset-bottom, 16px) + 16px) }
+  #reminder-sheet:has(.reminder-delete-card:not([hidden])) { padding-bottom: 0 }
+  #reminder-delete { display: flex; align-items: center; justify-content: center; width: 100%; height: 48px; padding: 0; border-radius: 0; background: transparent; color: #ff3b30; font-size: 17px; font-weight: 400 }
+  #reminder-delete:active { background: #e5e5ea }
+  .reminder-month { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding: 4px 8px 0; text-align: center; font-weight: 600 }
+  .reminder-month button { display: grid; place-items: center; min-height: 40px; padding: 0; background: transparent; color: var(--reminder-blue) }
+  .reminder-week, #reminder-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); justify-items: center; align-items: center; padding: 0 8px }
+  .reminder-week { min-height: 24px; font-size: 12px }
+  .reminder-week :first-child, #reminder-days .sunday { color: #ff3b30 }
+  .reminder-week :last-child, #reminder-days .saturday { color: var(--reminder-blue) }
+  #reminder-days { padding-bottom: 6px }
+  #reminder-days button { display: grid; place-items: center; width: 100%; min-height: 38px; padding: 0; background: transparent; font-size: 15px }
+  #reminder-days button span { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50% }
+  #reminder-days button[aria-pressed="true"] span { background: var(--reminder-blue); color: white; font-weight: 700 }
+  .reminder-row { position: relative; display: grid; grid-template-columns: 20px minmax(0,1fr) auto; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px }
+  .reminder-row + .reminder-row::before, #reminder-time-row::before { content: ''; position: absolute; inset: 0 0 auto 48px; border-top: .5px solid #c6c6c8; pointer-events: none }
+  .reminder-row button, .reminder-row select, .reminder-row input:not([type="checkbox"]) { min-width: 0; max-width: 100%; padding: 6px 0; border: 0; background: transparent; color: #8e8e93; text-align: right; font-size: 14px }
+  #reminder-time-picker { position: relative; justify-self: end; min-height: 32px; margin: 0; padding: 4px 10px; border: 0; border-radius: 8px; outline: none; background: rgba(118,118,128,.12); color: var(--reminder-blue); font-size: 16px; text-align: center; cursor: pointer }
+  #reminder-time-picker::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; opacity: 0; cursor: pointer }
+  #reminder-time-picker::-webkit-date-and-time-value { margin: 0; text-align: center }
+  #reminder-sheet #reminder-time-picker:focus-visible { outline: none }
+  #reminder-sheet input, #reminder-sheet select { font-size: 16px }
+  #reminder-sheet :focus-visible { outline: 2px solid var(--reminder-blue); outline-offset: -2px }
+  #reminder-error { margin: 0; font-size: 13px }
+  #reminder-error { color: #b12d25 }
   #color-sheet { position: fixed; inset: auto 0 0; width: min(100%, 520px); max-width: none; max-height: 90dvh; min-height: min(81vw, 396px, 90dvh); margin: 0 auto; padding: 18px clamp(10px, 2.4vw, 19px) max(30px, env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; overflow: visible; background: white; color: #727e84 }
   #color-sheet[open] { animation: color-sheet-in 230ms cubic-bezier(.2,.75,.25,1) both }
   #color-sheet { touch-action: pan-x pinch-zoom }
@@ -387,17 +440,10 @@
     </button>
   </nav>
   <nav class="drawer-settings-menu" aria-label="設定">
-    <button id="drawer-settings" class="tag-chip" type="button" aria-haspopup="dialog" aria-controls="preferences-dialog">
+    <button id="drawer-settings" class="tag-chip" type="button" disabled>
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m10 3-.6 2.2-1.7 1-2.2-.6-2 3.4 1.7 1.6v2l-1.7 1.6 2 3.4 2.2-.6 1.7 1 .6 2.2h4l.6-2.2 1.7-1 2.2.6 2-3.4-1.7-1.6v-2l1.7-1.6-2-3.4-2.2.6-1.7-1L14 3z"/><circle cx="12" cy="11.6" r="3"/></svg>設定
     </button>
   </nav>
-</dialog>
-<dialog id="preferences-dialog" aria-labelledby="preferences-heading">
-  <h2 id="preferences-heading">設定</h2>
-  <form method="dialog">
-    <button id="preferences-tags" type="button" aria-haspopup="dialog" aria-controls="folders-dialog">タグの並び替え・編集</button>
-    <div class="actions"><button>閉じる</button></div>
-  </form>
 </dialog>
 <dialog id="trash-dialog" aria-labelledby="trash-heading">
   <h2 id="trash-heading">ゴミ箱</h2>
@@ -413,7 +459,14 @@
     <h2 id="folders-heading">タグ管理</h2>
   </div>
   <p id="folder-edit-help" hidden>項目をタップするとタグ名を編集できます</p>
-  <div id="folder-list"></div>
+  <div id="folder-edit-card" hidden>
+    <div class="folder-add-row">
+      <svg viewBox="0 0 22 22" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="11" fill="#34c759"/><path d="M6 11h10m-5-5v10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+      <button id="folder-add-inline" type="button">新規タグを追加...</button>
+      <input id="folder-inline-name" type="text" aria-label="新規タグ名" placeholder="タグ名を入力" maxlength="40" hidden>
+    </div>
+    <div id="folder-list"></div>
+  </div>
   <p id="folder-message" role="status" hidden></p>
   <form id="folder-form">
     <label>新しいタグ名<input id="new-folder" maxlength="40" required></label>
@@ -433,16 +486,20 @@
 </dialog>
 <dialog id="detail" aria-label="付箋の詳細">
   <div class="detail-bar">
-    <button id="back" type="button" aria-label="一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <div class="detail-header-main">
+      <button id="back" type="button" aria-label="一覧へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <input id="detail-title-input" type="text" aria-label="タイトル" placeholder="タイトル" maxlength="80">
+    </div>
     <button id="detail-delete" type="button" aria-label="削除"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M9 5V2h6v3M5 5l1.4 16h11.2L19 5M9 8l.5 10m2.5-10v10m3-10-.5 10"/></svg></button>
     <button id="detail-share" type="button" aria-label="共有"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M7 9H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2h-2"/></svg></button>
     <button id="detail-more" type="button" aria-label="その他" aria-controls="detail-options" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7 12h.1m4.9 0h.1m4.9 0h.1" stroke-width="2.5"/></svg></button>
     <div id="detail-options" hidden>
-      <button id="detail-edit" type="button">編集</button>
+      <button id="detail-reminder" type="button" aria-haspopup="dialog" aria-controls="reminder-sheet">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 20a2 2 0 0 0 4 0M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/></svg>通知
+      </button>
     </div>
   </div>
   <div id="detail-content" tabindex="0">
-    <p id="detail-text"></p>
     <textarea id="detail-memo" aria-label="メモ本文" maxlength="12000" hidden></textarea>
     <div id="detail-checklist" hidden>
       <div id="detail-items">
@@ -462,6 +519,45 @@
     <button id="detail-color" type="button" aria-label="付箋の色" aria-haspopup="dialog" aria-controls="color-sheet"><span aria-hidden="true"></span></button>
     <button id="detail-size" type="button" aria-label="文字サイズ 中">ああ</button>
   </div>
+</dialog>
+<dialog id="reminder-sheet" aria-labelledby="reminder-heading">
+  <form id="reminder-form" novalidate>
+    <div class="reminder-header">
+      <button id="reminder-close" type="button" aria-label="閉じる" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
+      <h2 id="reminder-heading">期限・通知設定</h2>
+      <button id="reminder-done" type="submit">完了</button>
+    </div>
+    <div class="reminder-body">
+      <section class="reminder-card" aria-label="期限日時">
+        <div class="reminder-month">
+          <button id="reminder-prev" type="button" aria-label="前月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <span id="reminder-month-label" aria-live="polite"></span>
+          <button id="reminder-next" type="button" aria-label="翌月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+        <div class="reminder-week" aria-hidden="true"><span>日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span>土</span></div>
+        <div id="reminder-days" role="group" aria-label="期限の日付"></div>
+        <label id="reminder-time-row" class="reminder-row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>期限時刻</span>
+          <input id="reminder-time-picker" type="time" required>
+        </label>
+      </section>
+      <section class="reminder-card" aria-label="通知と繰り返し">
+        <label class="reminder-row">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg>
+          <span>繰り返し</span><select id="reminder-repeat"><option value="none">なし</option><option value="daily">毎日</option><option value="weekly">毎週</option><option value="monthly">毎月</option><option value="yearly">毎年</option></select>
+        </label>
+        <label id="reminder-end-row" class="reminder-row" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4m14-1v2a3 3 0 0 1-3 3H3"/></svg>
+          <span>繰り返しの終了日</span><input id="reminder-end" type="date" aria-label="繰り返しの終了日（空欄でなし）">
+        </label>
+      </section>
+      <p id="reminder-error" role="alert" hidden></p>
+      <div id="reminder-delete-card" class="reminder-card reminder-delete-card" hidden>
+        <button id="reminder-delete" type="button">削除</button>
+      </div>
+    </div>
+  </form>
 </dialog>
 <dialog id="color-sheet" aria-labelledby="color-heading">
   <div class="sheet-heading">
@@ -714,7 +810,7 @@
       card.dataset.noteId = note.id;
       applyPaperColor(card, note.color);
       const checklist = note.type === 'checklist';
-      heading.textContent = checklist && note.title === 'チェックリスト' ? '' : note.title;
+      heading.textContent = displayedTitle(note);
       preview.className = 'preview';
       preview.textContent = checklist
         ? note.items.map(item => (item.checked ? '☑ ' : '☐ ') + item.text).join('\n')
@@ -791,7 +887,7 @@
     active = note;
     editorType = type;
     const checklist = type === 'checklist';
-    title.value = note?.title ?? '';
+    title.value = note ? displayedTitle(note) : '';
     body.value = note?.body ?? '';
     get('memo-field').hidden = checklist;
     get('checklist-field').hidden = !checklist;
@@ -1095,11 +1191,13 @@
     element.classList.toggle('dark-paper', dark);
   }
 
+  function displayedTitle(note) {
+    return note.type === 'checklist' && note.title === 'チェックリスト' && !note.customTitle ? '' : note.title;
+  }
+
   function paintDetail() {
     applyPaperColor(detail, openedNote.color);
-    get('detail-text').textContent = openedNote.type === 'checklist' && openedNote.title === 'チェックリスト'
-      ? ''
-      : openedNote.title;
+    get('detail-title-input').value = displayedTitle(openedNote);
     Array.from(get('detail-palette').children).forEach(button => {
       button.setAttribute('aria-pressed', String(Number(button.dataset.color) === openedNote.color));
     });
@@ -1115,6 +1213,7 @@
       localStorage.setItem(key, JSON.stringify({ notes: nextNotes, tags: nextFolders, trash: nextTrash }));
     } catch {
       const message = colorSheet.open ? get('color-message')
+        : get('reminder-sheet').open ? get('reminder-error')
         : foldersDialog.open ? get('folder-message')
         : get('trash-dialog').open ? get('trash-status')
         : detail.open ? get('detail-status') : dialog.open ? error : get('status');
@@ -1170,13 +1269,13 @@
     get('add').focus();
   }
 
-  function folderName(input, existingId) {
+  function folderName(input, existingId, focusOnError = true) {
     const message = get('folder-message');
     const name = input.value.trim();
     if (!name || folders.some(folder => folder.id !== existingId && folder.name === name)) {
       message.textContent = name ? '同じ名前のタグがあります。' : 'タグ名を入力してください。';
       message.hidden = false;
-      input.focus();
+      if (focusOnError) input.focus();
       return '';
     }
     message.hidden = true;
@@ -1187,15 +1286,18 @@
     return globalThis.crypto?.randomUUID?.() ?? Date.now() + '-' + Math.random();
   }
 
-  function renderFolders() {
+  function renderFolders(appendOnly = false) {
     const list = get('folder-list');
-    list.replaceChildren();
+    if (appendOnly) list.querySelector(':scope > p')?.remove();
+    else list.replaceChildren();
     if (!folders.length) {
       const empty = document.createElement('p');
       empty.textContent = 'タグはまだありません。';
       list.append(empty);
     }
-    for (const [index, folder] of folders.entries()) {
+    const startIndex = appendOnly ? folders.length - 1 : 0;
+    for (let index = startIndex; index < folders.length; index++) {
+      const folder = folders[index];
       const row = document.createElement('div');
       const name = document.createElement('input');
       const deleteFolder = document.createElement('button');
@@ -1321,7 +1423,8 @@
   function openFolders(adding) {
     foldersDialog.classList.toggle('tag-edit-sheet', !adding);
     get('folders-heading').textContent = adding ? 'タグを追加' : 'タグの並び替え・編集';
-    get('folder-list').hidden = adding;
+    get('folder-edit-card').hidden = adding;
+    resetInlineFolder();
     get('folder-edit-help').hidden = adding;
     get('folder-form').hidden = !adding;
     get('folder-create-actions').hidden = !adding;
@@ -1334,21 +1437,53 @@
   }
   get('manage-folders')?.addEventListener('click', () => openFolders(true));
   get('drawer-add-tag').addEventListener('click', () => openFolders(true));
-  get('drawer-settings').addEventListener('click', () => get('preferences-dialog').showModal());
-  get('preferences-tags').addEventListener('click', () => {
-    get('preferences-dialog').close();
-    openFolders(false);
-  });
   get('edit-folders').addEventListener('click', () => openFolders(false));
   get('close-folders').addEventListener('click', () => foldersDialog.close());
   get('close-folder-editor').addEventListener('click', () => foldersDialog.close());
+  const inlineFolderName = get('folder-inline-name');
+  const inlineFolderButton = get('folder-add-inline');
+
+  function resetInlineFolder() {
+    inlineFolderName.hidden = true;
+    inlineFolderName.value = '';
+    inlineFolderButton.hidden = false;
+  }
+
+  function addFolder(name) {
+    if (!storeNotes(notes, [...folders, { id: makeId(), name }])) return false;
+    renderTagFilter();
+    return true;
+  }
+
+  function finishInlineFolder() {
+    if (inlineFolderName.hidden) return false;
+    if (inlineFolderName.value.trim()) {
+      const name = folderName(inlineFolderName, undefined, false);
+      if (!name || !addFolder(name)) return false;
+      renderFolders(true);
+    }
+    get('folder-message').hidden = true;
+    resetInlineFolder();
+    return true;
+  }
+
+  inlineFolderButton.addEventListener('click', () => {
+    inlineFolderButton.hidden = true;
+    inlineFolderName.hidden = false;
+    inlineFolderName.focus();
+  });
+  inlineFolderName.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (finishInlineFolder()) inlineFolderButton.focus();
+  });
+  inlineFolderName.addEventListener('blur', finishInlineFolder);
   get('folder-form').addEventListener('submit', event => {
     event.preventDefault();
     const input = get('new-folder');
     const name = folderName(input);
-    if (name && storeNotes(notes, [...folders, { id: makeId(), name }])) {
+    if (name && addFolder(name)) {
       input.value = '';
-      renderTagFilter();
       foldersDialog.close();
     }
   });
@@ -1404,7 +1539,7 @@
     const saved = notes.some(note => note.id === openedNote.id);
     if (body === openedNote.body || (!saved && !body.trim())) return;
     const updatedNote = { ...openedNote, body, updated: Date.now() };
-    const emptyDraft = newDetailMemo && !body.trim();
+    const emptyDraft = newDetailMemo && !openedNote.title && !body.trim();
     const nextNotes = emptyDraft
       ? notes.filter(note => note.id !== updatedNote.id)
       : saved
@@ -1421,6 +1556,123 @@
     (card ?? get('add')).focus();
   });
   get('detail-more').addEventListener('click', () => setExpanded('detail-more', 'detail-options', get('detail-options').hidden));
+  const reminderSheet = get('reminder-sheet');
+  const reminderTime = get('reminder-time-picker');
+  const reminderRepeat = get('reminder-repeat');
+  const reminderEnd = get('reminder-end');
+  const reminderError = get('reminder-error');
+  const reminderDateFormat = new Intl.DateTimeFormat('ja-JP', { dateStyle: 'full' });
+  const reminderMonthFormat = new Intl.DateTimeFormat('ja-JP', { year: 'numeric', month: 'long' });
+  let reminderDate;
+  let reminderMonth;
+
+  function localDateKey(date) {
+    return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+      .map((part, index) => index ? String(part).padStart(2, '0') : part).join('-');
+  }
+
+  function renderReminderCalendar() {
+    const days = get('reminder-days');
+    days.replaceChildren();
+    const year = reminderMonth.getFullYear();
+    const month = reminderMonth.getMonth();
+    get('reminder-month-label').textContent = reminderMonthFormat.format(reminderMonth);
+    for (let weekday = 0; weekday < reminderMonth.getDay(); weekday++) {
+      days.append(document.createElement('span'));
+    }
+    const count = new Date(year, month + 1, 0).getDate();
+    for (let day = 1; day <= count; day++) {
+      const date = new Date(year, month, day);
+      const key = localDateKey(date);
+      const button = document.createElement('button');
+      const label = document.createElement('span');
+      button.type = 'button';
+      if (date.getDay() === 0) button.className = 'sunday';
+      if (date.getDay() === 6) button.className = 'saturday';
+      button.setAttribute('aria-label', reminderDateFormat.format(date));
+      button.setAttribute('aria-pressed', String(key === reminderDate));
+      label.textContent = day;
+      button.append(label);
+      button.addEventListener('click', () => {
+        reminderDate = key;
+        reminderEnd.min = key;
+        days.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
+        button.setAttribute('aria-pressed', 'true');
+      });
+      days.append(button);
+    }
+  }
+
+  get('detail-reminder').addEventListener('click', () => {
+    const saved = openedNote.reminder;
+    get('reminder-delete-card').hidden = !saved;
+    const nextHour = new Date();
+    nextHour.setHours(nextHour.getHours() + 1, 0, 0, 0);
+    reminderDate = saved?.date ?? localDateKey(nextHour);
+    const [year, month] = reminderDate.split('-').map(Number);
+    reminderMonth = new Date(year, month - 1, 1);
+    reminderTime.value = saved?.time ?? String(nextHour.getHours()).padStart(2, '0') + ':00';
+    reminderRepeat.value = saved?.repeat ?? 'none';
+    reminderEnd.value = saved?.end ?? '';
+    reminderEnd.min = reminderDate;
+    get('reminder-end-row').hidden = reminderRepeat.value === 'none';
+    reminderError.hidden = true;
+    renderReminderCalendar();
+    setExpanded('detail-more', 'detail-options', false);
+    reminderSheet.showModal();
+  });
+  get('reminder-prev').addEventListener('click', () => {
+    reminderMonth.setMonth(reminderMonth.getMonth() - 1);
+    renderReminderCalendar();
+  });
+  get('reminder-next').addEventListener('click', () => {
+    reminderMonth.setMonth(reminderMonth.getMonth() + 1);
+    renderReminderCalendar();
+  });
+  reminderRepeat.addEventListener('change', () => {
+    get('reminder-end-row').hidden = reminderRepeat.value === 'none';
+  });
+  get('reminder-close').addEventListener('click', () => reminderSheet.close());
+  get('reminder-delete').addEventListener('click', () => {
+    if (!openedNote.reminder) return;
+    const updatedNote = { ...openedNote, updated: Date.now() };
+    delete updatedNote.reminder;
+    if (notes.some(note => note.id === updatedNote.id)) {
+      if (!storeNotes(notes.map(note => note.id === updatedNote.id ? updatedNote : note))) return;
+      render();
+    }
+    openedNote = updatedNote;
+    reminderSheet.close();
+  });
+  reminderSheet.addEventListener('close', () => get('detail-more').focus({ preventScroll: true }));
+  get('reminder-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const noteId = openedNote.id;
+    const reminder = {
+      date: reminderDate,
+      time: reminderTime.value,
+      repeat: reminderRepeat.value,
+      end: reminderRepeat.value === 'none' ? '' : reminderEnd.value
+    };
+    if (!reminder.time || (reminder.end && reminder.end < reminder.date)) {
+      reminderError.textContent = !reminder.time ? '時刻を選択してください。' : '終了日は期限日以降を選択してください。';
+      reminderError.hidden = false;
+      return;
+    }
+    const unchanged = Object.keys(reminder).every(field => reminder[field] === openedNote.reminder?.[field]);
+    if (unchanged) {
+      reminderSheet.close();
+      return;
+    }
+    const updatedNote = { ...openedNote, reminder, updated: Date.now() };
+    if (notes.some(note => note.id === noteId)) {
+      if (!storeNotes(notes.map(note => note.id === noteId ? updatedNote : note))) return;
+      render();
+    }
+    openedNote = updatedNote;
+    reminderSheet.close();
+  });
+
   get('detail-color').addEventListener('click', () => {
     get('color-message').hidden = true;
     colorSheet.showModal();
@@ -1448,9 +1700,32 @@
     const bounds = colorSheet.getBoundingClientRect();
     if (event.clientY < bounds.top || event.clientX < bounds.left || event.clientX > bounds.right) colorSheet.close();
   });
-  get('detail-edit').addEventListener('click', () => {
-    detail.close();
-    edit(openedNote);
+  const detailTitleInput = get('detail-title-input');
+  detailTitleInput.addEventListener('blur', () => { detailTitleInput.scrollLeft = 0; });
+  detailTitleInput.addEventListener('keydown', event => {
+    if (event.key === 'Enter' && !event.isComposing) detailTitleInput.blur();
+  });
+  detailTitleInput.addEventListener('change', () => {
+    const title = detailTitleInput.value.trim();
+    if (title !== displayedTitle(openedNote)) {
+      const updatedNote = { ...openedNote, title, customTitle: true, updated: Date.now() };
+      const saved = notes.some(note => note.id === updatedNote.id);
+      const emptyNewMemo = !title && !updatedNote.body?.trim() && newDetailMemo;
+      const persist = saved || (updatedNote.type === 'memo' && Boolean(title));
+      if (persist) {
+        const nextNotes = emptyNewMemo ? notes.filter(note => note.id !== updatedNote.id)
+          : saved ? notes.map(note => note.id === updatedNote.id ? updatedNote : note)
+          : [updatedNote, ...notes];
+        if (!storeNotes(nextNotes)) {
+          detailTitleInput.value = displayedTitle(openedNote);
+          return;
+        }
+      }
+      openedNote = updatedNote;
+      paintDetail();
+      render();
+    }
+    detailTitleInput.value = displayedTitle(openedNote);
   });
   function resizeChecklistInput(input) {
     if (CSS.supports('field-sizing', 'content')) return;
@@ -1569,7 +1844,7 @@
     }
   });
   get('detail-share').addEventListener('click', async () => {
-    const heading = get('detail-text').textContent;
+    const heading = displayedTitle(openedNote);
     const text = openedNote.type === 'checklist'
       ? [heading, ...openedNote.items.map(item => (item.checked ? '☑ ' : '☐ ') + item.text)].filter(Boolean).join('\n')
       : [heading, openedNote.body].filter(Boolean).join('\n\n');
@@ -1691,6 +1966,8 @@
       id: active?.id ?? makeId(),
       type: editorType,
       title: cleanedTitle,
+      ...(active?.reminder ? { reminder: active.reminder } : {}),
+      ...(checklist && cleanedTitle === 'チェックリスト' ? { customTitle: true } : {}),
       ...(checklist ? { items: content } : { body: content }),
       color: selectedColor,
       tagIds: [...draftTags],
