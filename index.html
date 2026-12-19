@@ -2,7 +2,7 @@
 <html lang="ja">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>いろの付箋</title>
+<title>いろがみ</title>
 <style>
   :root {
     --app-width: 520px;
@@ -44,11 +44,24 @@
   .create-buttons svg { width: var(--create-icon-size); height: var(--create-icon-size); fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
   #add { display: flex; align-items: center; gap: 5px }
   .detail-item-input { display: grid; grid-template-columns: var(--checklist-icon-size) minmax(0, 1fr); align-items: center; gap: var(--checklist-column-gap); min-height: var(--checklist-row-height) }
-  .detail-item-input input { min-width: 0; padding: 6px 0; border: 0; border-radius: 0; background: transparent }
+  .detail-item-input textarea, #detail-items .checklist-row textarea {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    min-height: 1lh;
+    max-height: 2lh;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    overflow-wrap: anywhere;
+    resize: none;
+    field-sizing: content;
+  }
   .detail-item-input input[type="checkbox"] { appearance: none; display: grid; place-items: center; width: var(--checklist-icon-size); height: var(--checklist-icon-size); margin: 0; padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: transparent; color: var(--color-check-outline); cursor: pointer }
   .detail-item-input input[type="checkbox"]:checked { border-color: var(--color-action); background: var(--color-action) }
   .detail-item-input input[type="checkbox"]:checked::after { content: ''; width: 9px; height: 5px; border: solid white; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg) }
-  .detail-item-input input:checked + input { opacity: .75; text-decoration: line-through }
+  .detail-item-input input:checked + textarea { opacity: .75; text-decoration: line-through }
   body { margin: 0; color: #322936; font: 15px system-ui, sans-serif; background: #faf7f2; background-image: radial-gradient(#e1d9d0 1px, transparent 1px); background-size: 20px 20px }
   main { max-width: 1060px; margin: auto; padding: clamp(20px,5vw,64px) clamp(18px,4vw,40px) }
   header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 32px }
@@ -59,6 +72,11 @@
   .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 24px }
   input, textarea, select { background: #fffdfa; border: 1px solid #d9cfd9; border-radius: 10px; padding: 10px 12px }
   .search-field { display: flex; flex: 1; min-width: 0; position: relative; color: #696970 }
+  #open-search, #close-search { display: grid; place-items: center; flex: 0 0 44px; height: 44px; padding: 0; background: transparent; color: #696970 }
+  #open-search { margin-inline-start: auto }
+  #open-search svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
+  #close-search { font-size: 23px }
+  #open-search:focus-visible, #close-search:focus-visible, #search:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
   .search-field::before { content: ''; position: absolute; left: 12px; top: 50%; width: 10px; height: 10px; border: 1.7px solid currentColor; border-radius: 50%; transform: translateY(-62%); pointer-events: none }
   .search-field::after { content: ''; position: absolute; left: 22px; top: calc(50% + 4px); width: 5px; height: 1.7px; border-radius: 1px; background: currentColor; transform: rotate(45deg); pointer-events: none }
   #search { appearance: none; width: 100%; min-width: 0; height: 36px; padding: 6px 10px 6px 34px; border: 0; border-radius: 10px; background: #e9e9ed; color: var(--color-control-text); font-size: 16px }
@@ -75,8 +93,45 @@
   #manage-folders { display: grid; place-items: center; flex: 0 0 44px; min-height: 40px; padding: 0; background: none; }
   #manage-folders svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round }
   #folder-list { display: grid; gap: 8px; margin-block: 12px }
-  .folder-row { display: grid; grid-template-columns: minmax(0,1fr) auto auto; gap: 6px }
-  .folder-row input { min-width: 0 }
+  #folders-dialog.tag-edit-sheet {
+    position: fixed;
+    inset: auto 0 0;
+    width: min(100%, var(--app-width));
+    max-width: none;
+    height: min(90dvh, 760px);
+    margin: 0 auto;
+    padding: 16px 18px max(20px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 28px 28px 0 0;
+    background: #f6eff5;
+    overscroll-behavior: contain;
+  }
+  .tag-edit-sheet[open] { animation: tag-edit-in 220ms ease-out }
+  @keyframes tag-edit-in { from { transform: translateY(100%) } }
+  .tag-edit-sheet .folders-heading-row {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 8px;
+    background: #f6eff5;
+  }
+  .tag-edit-sheet #folders-heading { grid-column: 2; margin: 0; font-size: 17px; text-align: center }
+  #close-folder-editor { grid-column: 1; grid-row: 1; width: 44px; height: 44px; padding: 0; border-radius: 50%; background: #eadbea; color: var(--color-accent); font-size: 26px; line-height: 1 }
+  #close-folder-editor:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
+  #folder-edit-help { margin: 8px 4px 12px; color: var(--color-muted-text); font-size: 13px }
+  .tag-edit-sheet #folder-list { gap: 0; padding: 0 8px; border-radius: 20px; background: white }
+  .tag-edit-sheet #folder-list > p { margin: 0; padding: 16px 8px; color: var(--color-muted-text) }
+  .folder-row { position: relative; display: grid; grid-template-columns: 44px minmax(0,1fr) 44px; align-items: center; min-height: 54px }
+  .folder-row + .folder-row::before { content: ''; position: absolute; inset: 0 8px auto 48px; height: 1px; background: #eee5ed; pointer-events: none }
+  .folder-row input { min-width: 0; padding: 8px 4px; border: 0; background: transparent; font-size: 16px }
+  .folder-row input:focus-visible, .folder-row button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
+  .folder-delete, .folder-reorder { min-width: 44px; min-height: 44px; padding: 0; background: transparent }
+  .folder-delete { color: white; font-size: 18px; line-height: 1; background: radial-gradient(circle 10px at center, var(--color-error) 99%, transparent) }
+  .folder-reorder { color: var(--color-muted-text); font-size: 22px; touch-action: none; cursor: grab }
+  .folder-row.folder-drop-target { background: #eee2ef }
   #folder-message { color: var(--color-error) }
   #count { color: #635768; white-space: nowrap }
   #board { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,200px),1fr)); gap: 22px 18px }
@@ -93,20 +148,29 @@
   #draft-items input[type="text"] { flex: 1; min-width: 0 }
   #detail-checklist { padding-top: 4px }
   #detail-items .checklist-row { min-height: var(--checklist-row-height); gap: var(--checklist-column-gap); padding-block: 5px }
-  #detail-items input[type="text"] { flex: 1; min-width: 0; padding: 0; border: 0; background: transparent }
-  #detail-items .item-text { flex: 1; min-width: 0; min-height: 34px; padding: 0; border-radius: 0; background: transparent; text-align: left; overflow-wrap: anywhere; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
-  #detail-items input[type="checkbox"] { appearance: none; display: grid; place-items: center; width: var(--checklist-icon-size); height: var(--checklist-icon-size); padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: transparent; color: var(--color-check-outline); cursor: pointer }
-  #detail-items input:checked { border-color: var(--color-action); background: var(--color-action) }
-  #detail-items input:checked::after { content: ''; width: 9px; height: 5px; border: solid white; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg) }
-  #detail-items input:checked ~ input, #detail-items input:checked ~ .item-text { opacity: .75; text-decoration: line-through }
+  #detail-items .item-text { flex: 1; min-width: 0; min-height: 34px; padding: 0; border-radius: 0; background: transparent; text-align: left; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none }
+  #detail-items .item-text span {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  #detail-items .checklist-row input[type="checkbox"] { appearance: none; display: grid; place-items: center; width: var(--checklist-icon-size); height: var(--checklist-icon-size); padding: 0; border: 1.5px solid currentColor; border-radius: 50%; background: transparent; color: var(--color-check-outline); cursor: pointer }
+  #detail-items .checklist-row input[type="checkbox"] { align-self: flex-start; margin-block-start: 4px }
+  #detail-items .checklist-row input:checked { border-color: var(--color-action); background: var(--color-action) }
+  #detail-items .checklist-row input:checked::after { content: ''; width: 9px; height: 5px; border: solid white; border-width: 0 0 2px 2px; transform: translateY(-1px) rotate(-45deg) }
+  #detail-items .checklist-row input:checked ~ textarea, #detail-items .checklist-row input:checked ~ .item-text { opacity: .75; text-decoration: line-through }
   #detail-items .checklist-row { -webkit-touch-callout: none }
   #detail-items .reorder-row { cursor: grabbing; opacity: .65 }
   #detail-items .reorder-before { box-shadow: inset 0 2px var(--color-action) }
   #detail-items .reorder-after { box-shadow: inset 0 -2px var(--color-action) }
   @media (forced-colors: active) {
-    #detail-items input[type="checkbox"], .detail-item-input input[type="checkbox"] { appearance: auto }
+    #detail-items .checklist-row input[type="checkbox"], .detail-item-input input[type="checkbox"] { appearance: auto }
   }
   .note time { margin-top: auto; font-size: 11px; color: #514456 }
+  .note.dark-paper, .note.dark-paper time { color: white }
   #empty { padding: 40px 0; text-align: center; color: #635768 }
   dialog { box-sizing: border-box; width: min(480px,calc(100% - 28px)); max-height: 90dvh; border: 1px solid #e0d3dc; border-radius: 20px; padding: 22px; background: var(--color-dialog); color: inherit }
   dialog::backdrop { background: #30203666 }
@@ -121,8 +185,15 @@
   .actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end }
   #remove { margin-right: auto; color: var(--color-error) }
   #error, #status { color: var(--color-error); margin: 0 }
+  #tag-delete-confirm { width: min(340px, calc(100% - 32px)) }
+  #tag-delete-confirm h2 { margin: 0; font-size: 18px; overflow-wrap: anywhere }
+  #confirm-tag-delete { background: var(--color-error); color: white }
+  #tag-delete-confirm button:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px }
   #detail { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; color: var(--color-note-text); background: linear-gradient(var(--paper), var(--paper-end)); }
   #detail[open] { display: flex; flex-direction: column }
+  #detail.dark-paper { color: white; --color-check-outline: white }
+  #detail.dark-paper #detail-add-item { color: inherit }
+  #detail.dark-paper #detail-options { color: var(--color-note-text) }
   #detail.pushing::backdrop { background: transparent }
   .detail-bar, .detail-footer { display: flex; align-items: center; gap: clamp(6px, 4vw, 25px); padding: 7px max(10px, env(safe-area-inset-right)) 7px max(10px, env(safe-area-inset-left)); position: relative }
   .detail-bar { padding-top: max(7px, env(safe-area-inset-top)) }
@@ -130,7 +201,7 @@
   .detail-bar button, .detail-footer button { display: grid; place-items: center; min-width: 40px; min-height: 40px; padding: 6px; background: transparent }
   .detail-bar svg { width: clamp(22px, 5.5vw, 29px); height: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none }
   #back { margin-right: auto }
-  #detail-content { flex: 1; overflow: auto; padding: 8px clamp(16px, 4.8vw, 36px); font-size: calc(clamp(17px, 4.6vw, 25px) * var(--text-scale, 1)); line-height: 1.55; overflow-wrap: anywhere }
+  #detail-content { flex: 1; overflow: auto; padding: 8px clamp(16px, 4.8vw, 36px); font-size: calc(clamp(17px, 4.6vw, 25px) * var(--text-scale, 1)); line-height: 1.55; overflow-wrap: anywhere; touch-action: pan-y pinch-zoom }
   #detail-text { margin: 0; white-space: pre-wrap }
   #detail-text:empty { display: none }
   #detail-content:has(#detail-memo:not([hidden])) { display: flex; flex-direction: column; min-height: 0 }
@@ -144,6 +215,7 @@
   #detail-options { top: 100%; right: 10px }
   #color-sheet { position: fixed; inset: auto 0 0; width: min(100%, 520px); max-width: none; max-height: 90dvh; min-height: min(81vw, 396px, 90dvh); margin: 0 auto; padding: 18px clamp(10px, 2.4vw, 19px) max(30px, env(safe-area-inset-bottom)); border: 0; border-radius: 16px 16px 0 0; overflow: visible; background: white; color: #727e84 }
   #color-sheet[open] { animation: color-sheet-in 230ms cubic-bezier(.2,.75,.25,1) both }
+  #color-sheet { touch-action: pan-x pinch-zoom }
   #color-sheet::backdrop { background: transparent }
   #color-sheet::before { content: ''; position: absolute; top: -12px; left: 50%; translate: -50% 0; width: 35px; height: 5px; border-radius: 5px; background: #a3a4a4 }
   @keyframes color-sheet-in { from { transform: translateY(calc(100% + 15px)) } to { transform: translateY(0) } }
@@ -158,6 +230,28 @@
   #palette .swatch { margin: 0; background: linear-gradient(var(--paper), var(--paper-end)) }
   #settings { display: none }
   #settings svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.55; stroke-linecap: round; stroke-linejoin: round }
+  #list-settings {
+    position: fixed;
+    inset: 0 auto 0 var(--app-side);
+    width: min(308px, calc(100% - 44px));
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: 0 20px 20px 0;
+    overscroll-behavior: contain;
+  }
+  #list-settings[open] { animation: tag-drawer-in 200ms ease-out }
+  @keyframes tag-drawer-in { from { transform: translateX(-100%) } }
+  .tag-menu-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px }
+  .tag-menu-heading h2 { margin: 0; font-size: 18px }
+  #edit-folders { min-width: 44px; min-height: 44px; padding: 0 8px; background: transparent; color: var(--color-accent) }
+  #tag-menu { display: grid; gap: 4px }
+  #tag-menu .tag-chip { min-height: 44px; padding: 10px 14px; border-radius: 10px; text-align: left; white-space: normal; overflow-wrap: anywhere }
+  #tag-menu .tag-chip[aria-pressed="true"] { background: #eee2ef; color: var(--color-accent) }
+  #tag-menu .tag-chip[aria-pressed="true"]::after { display: none }
+  #list-settings :focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px }
   @media screen {
     body { background: #f5f5f7 }
     main { --header-height: 52px; --toolbar-height: 46px; max-width: var(--app-width); min-height: 100dvh; background: #f5f5f7; padding: calc(var(--header-height) + var(--toolbar-height)) 0 calc(var(--create-button-inset) + max(44px, calc(var(--app-viewport-width) * .15)) + 16px) }
@@ -165,8 +259,6 @@
     #settings { display: grid; place-items: center; padding: 0; width: 44px; height: 44px; background: transparent; color: #696970; font-size: 24px; line-height: 1 }
     .toolbar { position: fixed; z-index: 3; top: var(--header-height); inset-inline: var(--app-side); height: var(--toolbar-height); padding: 6px 12px; background: var(--color-mobile-bar); border-bottom: 1px solid #0002; margin: 0; gap: 6px }
     .folder-controls { width: 100%; height: 40px }
-    #list-settings { display: none; position: absolute; top: calc(100% + 6px); left: 12px; gap: 6px; padding: 8px; border-radius: 12px; background: var(--color-dialog); box-shadow: 0 3px 10px #0002 }
-    .toolbar.open #list-settings { display: grid }
     #count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
     #board { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 0 }
     .note { min-height: 0; overflow: hidden; padding: calc(var(--app-viewport-width) * .033); gap: 0; border-radius: 0; box-shadow: inset -1px -1px #0000000d; color: var(--color-note-text); background: linear-gradient(var(--paper), var(--paper-end)) }
@@ -188,21 +280,26 @@
     body { background: #e9e9ed }
   }
   @media (prefers-reduced-motion: reduce) {
+    .tag-edit-sheet[open] { animation: none }
+    #list-settings[open] { animation: none }
     .note { transition: none }
     #color-sheet[open] { animation: none }
   }
 </style>
 <main>
   <header>
-    <button id="settings" type="button" aria-label="一覧の設定" aria-controls="list-settings" aria-expanded="false">
+    <button id="settings" type="button" aria-label="タグ一覧" aria-haspopup="dialog" aria-controls="list-settings" aria-expanded="false">
       <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-        <path d="M10.3 2.5h3.4l.4 2.4 1.5.9 2.3-.9 1.7 2.9-1.9 1.6v1.8l1.9 1.6-1.7 2.9-2.3-.9-1.5.9-.4 2.4h-3.4l-.4-2.4-1.5-.9-2.3.9-1.7-2.9 1.9-1.6V9.4L4.4 7.8l1.7-2.9 2.3.9 1.5-.9z" transform="translate(0 1.7)"/>
-        <circle cx="12" cy="12" r="3"/>
+        <path d="M4 6h16M4 12h16M4 18h16"/>
       </svg>
     </button>
-    <div class="search-field">
+    <button id="open-search" type="button" aria-label="検索" aria-controls="search-field">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4 4"/></svg>
+    </button>
+    <div id="search-field" class="search-field" hidden>
       <input id="search" type="search" placeholder="検索" aria-label="検索">
     </div>
+    <button id="close-search" type="button" aria-label="検索を閉じる" hidden>×</button>
     <div class="create-buttons">
       <button id="create-checklist" type="button" aria-label="チェックリスト作成" title="チェックリスト作成">
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -223,14 +320,6 @@
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v16M4 12h16"/></svg>
       </button>
     </div>
-    <div id="list-settings">
-      <select id="sort" aria-label="並び順">
-        <option value="recent">更新が新しい順</option>
-        <option value="oldest">作成が古い順</option>
-        <option value="color">付箋の色順</option>
-      </select>
-      <button type="button" id="edit-folders" aria-haspopup="dialog" aria-controls="folders-dialog">タグ管理</button>
-    </div>
     <span id="count" aria-live="polite"></span>
   </div>
   <p id="status" role="status"></p>
@@ -239,17 +328,36 @@
     <p id="empty" hidden></p>
   </div>
 </main>
+<dialog id="list-settings" aria-labelledby="tag-menu-title">
+  <div class="tag-menu-heading">
+    <h2 id="tag-menu-title">タグ一覧</h2>
+    <button id="edit-folders" type="button" aria-haspopup="dialog" aria-controls="folders-dialog" autofocus>編集</button>
+  </div>
+  <nav id="tag-menu" aria-labelledby="tag-menu-title"></nav>
+</dialog>
 <dialog id="folders-dialog" aria-labelledby="folders-heading">
-  <h2 id="folders-heading">タグ管理</h2>
+  <div class="folders-heading-row">
+    <button id="close-folder-editor" type="button" aria-label="閉じる" hidden>×</button>
+    <h2 id="folders-heading">タグ管理</h2>
+  </div>
+  <p id="folder-edit-help" hidden>タグ名をタップして編集、右端をドラッグして並び替え</p>
   <div id="folder-list"></div>
   <p id="folder-message" role="status" hidden></p>
   <form id="folder-form">
     <label>新しいタグ名<input id="new-folder" maxlength="40" required></label>
   </form>
-  <div class="actions">
+  <div class="actions" id="folder-create-actions">
     <button id="close-folders" type="button">閉じる</button>
     <button id="submit-folder" class="primary" type="submit" form="folder-form">作成</button>
   </div>
+</dialog>
+<dialog id="tag-delete-confirm" role="alertdialog" aria-labelledby="tag-delete-heading" aria-describedby="tag-delete-description">
+  <h2 id="tag-delete-heading"></h2>
+  <p id="tag-delete-description">付箋は残ります。</p>
+  <form method="dialog" class="actions">
+    <button type="submit" autofocus>キャンセル</button>
+    <button id="confirm-tag-delete" type="button">削除</button>
+  </form>
 </dialog>
 <dialog id="detail" aria-label="付箋の詳細">
   <div class="detail-bar">
@@ -265,12 +373,12 @@
     <p id="detail-text"></p>
     <textarea id="detail-memo" aria-label="メモ本文" maxlength="12000" hidden></textarea>
     <div id="detail-checklist" hidden>
-      <div id="detail-items"></div>
-      <div id="detail-empty-items"></div>
-      <form id="detail-item-form" class="detail-item-input">
-        <input id="detail-item-checked" type="checkbox" aria-label="入力中の項目を完了にする">
-        <input id="detail-item-text" type="text" aria-label="チェック項目" maxlength="500">
-      </form>
+      <div id="detail-items">
+        <form id="detail-item-form" class="detail-item-input">
+          <input id="detail-item-checked" type="checkbox" aria-label="入力中の項目を完了にする">
+          <textarea id="detail-item-text" rows="1" aria-label="チェック項目" maxlength="500" enterkeyhint="enter"></textarea>
+        </form>
+      </div>
       <button id="detail-add-item" type="submit" form="detail-item-form">
         <svg viewBox="0 0 26 26" aria-hidden="true" focusable="false"><path d="M13 6v14M6 13h14"/></svg>
         追加
@@ -280,7 +388,7 @@
   <p id="detail-status" role="status" hidden></p>
   <div class="detail-footer">
     <button id="detail-color" type="button" aria-label="付箋の色" aria-haspopup="dialog" aria-controls="color-sheet"><span aria-hidden="true"></span></button>
-    <button id="detail-size" type="button" aria-label="文字サイズ" aria-pressed="false">ああ</button>
+    <button id="detail-size" type="button" aria-label="文字サイズ 中">ああ</button>
   </div>
 </dialog>
 <dialog id="color-sheet" aria-labelledby="color-heading">
@@ -332,7 +440,7 @@
     ['アイスブルー', '#d3effb', '#c2e7fa'], ['ブルーグレー', '#d1dfe7', '#c4d8e2'],
     ['くすみピンク', '#f4d8dc', '#ebcdd0'], ['グレージュ', '#e0ded4', '#d8d3c9'],
     ['スチールブルー', '#86a3b9', '#7590a7'], ['ダスティローズ', '#cd939b', '#c1848c'],
-    ['チャコール', '#62686c', '#51575b'], ['ライトグレー', '#e7eaed', '#dce0e3']
+    ['チャコール', '#62686c', '#51575b', true], ['ライトグレー', '#e7eaed', '#dce0e3']
   ];
   const paletteOrder = [8, 9, 10, 6, 11, 12, 4, 13, 14, 15, 16, 17, 18, 7, 19, 2, 1, 5, 0, 20, 3, 21, 22, 23, 24, 25, 26, 27];
   const examples = [
@@ -352,12 +460,19 @@
   const get = id => document.getElementById(id);
   const dialog = get('editor');
   const detail = get('detail');
+  const detailItemForm = get('detail-item-form');
+  const detailItemInput = get('detail-item-text');
+  const detailItemCheckbox = get('detail-item-checked');
+  const detailAddItem = get('detail-add-item');
+  const emptyChecklistMarker = '\u200B';
+  let detailItemPosition = null;
   const colorSheet = get('color-sheet');
   const foldersDialog = get('folders-dialog');
+  const tagDeleteConfirm = get('tag-delete-confirm');
+  let pendingTagDelete = null;
   const folderFilter = get('folder-filter');
   const noteTags = get('note-tags');
   const search = get('search');
-  const sort = get('sort');
   const board = get('board');
   const listSurface = get('list-surface');
   const title = get('title');
@@ -413,13 +528,22 @@
   function renderTagFilter() {
     const scroll = folderFilter.scrollLeft;
     const options = [{ id: '', name: 'すべて' }, ...folders];
+    const tagMenu = get('tag-menu');
     folderFilter.replaceChildren();
+    tagMenu.replaceChildren();
     for (const tag of options) {
       folderFilter.append(tagChip(tag.name, selectedTag === tag.id, () => {
         selectedTag = selectedTag === tag.id ? '' : tag.id;
         renderTagFilter();
         render();
         folderFilter.children[options.indexOf(tag)].focus({ preventScroll: true });
+      }));
+      const menuLabel = tag.id ? '# ' + tag.name : tag.name;
+      tagMenu.append(tagChip(menuLabel, selectedTag === tag.id, () => {
+        selectedTag = tag.id;
+        renderTagFilter();
+        render();
+        get('list-settings').close();
       }));
     }
     folderFilter.scrollLeft = scroll;
@@ -494,11 +618,7 @@
       [note.title, note.body, ...(note.items ?? []).map(item => item.text)]
         .join('\n').toLocaleLowerCase().includes(query)
     );
-    visible.sort((a, b) => {
-      if (sort.value === 'oldest') return a.created - b.created;
-      if (sort.value === 'color' && a.color !== b.color) return a.color - b.color;
-      return b.updated - a.updated;
-    });
+    visible.sort((a, b) => b.updated - a.updated);
     board.replaceChildren();
     for (const note of visible) {
       const card = document.createElement('button');
@@ -508,8 +628,7 @@
       card.type = 'button';
       card.className = 'note';
       card.dataset.noteId = note.id;
-      card.style.setProperty('--paper', colors[note.color][1]);
-      card.style.setProperty('--paper-end', colors[note.color][2]);
+      applyPaperColor(card, note.color);
       const checklist = note.type === 'checklist';
       heading.textContent = checklist && note.title === 'チェックリスト' ? '' : note.title;
       preview.className = 'preview';
@@ -531,7 +650,7 @@
     Array.from(palette.children).forEach(button => button.setAttribute('aria-pressed', String(Number(button.dataset.color) === index)));
   }
 
-  function addDraftItem(item = { text: '', checked: false }) {
+  function addDraftItem(item = { text: '', checked: false }, beforeRow = null) {
     const row = document.createElement('div');
     const checkbox = document.createElement('input');
     const input = document.createElement('input');
@@ -548,14 +667,40 @@
     removeItem.type = 'button';
     removeItem.textContent = '×';
     removeItem.setAttribute('aria-label', '項目を削除');
-    removeItem.addEventListener('click', () => {
-      const adjacentRow = row.nextElementSibling ?? row.previousElementSibling;
+    function deleteRow() {
+      const adjacentRow = row.previousElementSibling ?? row.nextElementSibling;
       row.remove();
-      (adjacentRow?.querySelector('input[type="text"]') ?? get('add-item')).focus();
+      const adjacentInput = adjacentRow?.querySelector('input[type="text"]');
+      if (adjacentInput) {
+        adjacentInput.focus();
+        adjacentInput.setSelectionRange(adjacentInput.value.length, adjacentInput.value.length);
+      } else {
+        get('add-item').focus();
+      }
+    }
+    removeItem.addEventListener('click', deleteRow);
+    input.addEventListener('keydown', event => {
+      if (event.isComposing) return;
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        if (!event.repeat && input.value.trim()) focusNewDraftItem(row);
+      } else if (event.key === 'Backspace' && !input.value.trim()) {
+        event.preventDefault();
+        deleteRow();
+      }
     });
     row.append(checkbox, input, removeItem);
-    get('draft-items').append(row);
+    get('draft-items').insertBefore(row, beforeRow);
     return input;
+  }
+
+  function focusNewDraftItem(afterRow = null) {
+    const list = get('draft-items');
+    const inputs = list.querySelectorAll('input[type="text"]');
+    const emptyInput = Array.from(inputs).find(input => !input.value.trim());
+    const beforeRow = afterRow?.nextElementSibling ?? null;
+    if (afterRow && emptyInput) list.insertBefore(emptyInput.parentElement, beforeRow);
+    (emptyInput ?? addDraftItem(undefined, beforeRow)).focus();
   }
 
   function edit(note, type = note?.type ?? 'memo') {
@@ -593,15 +738,16 @@
     const memo = get('detail-memo');
     memo.hidden = checklist;
     memo.value = note.body ?? '';
-    get('detail-item-text').value = '';
-    get('detail-item-checked').checked = false;
-    get('detail-empty-items').replaceChildren();
+    detailItemPosition = null;
+    detailItemForm.hidden = false;
+    detailItemInput.value = '';
+    detailItemCheckbox.checked = false;
     renderDetailItems();
     setExpanded('detail-more', 'detail-options', false);
     get('detail-status').hidden = true;
     detail.showModal();
     if (!memo.hidden) memo.focus({ preventScroll: true });
-    if (checklist && !saved) get('detail-item-text').focus({ preventScroll: true });
+    if (checklist && !saved) detailItemInput.focus({ preventScroll: true });
     if (slideIn) slideDetail(false);
   }
 
@@ -624,34 +770,39 @@
     for (const [index, item] of (openedNote.items ?? []).entries()) {
       const row = document.createElement('div');
       const checkbox = document.createElement('input');
-      const input = document.createElement('input');
+      const input = document.createElement('textarea');
       const textButton = document.createElement('button');
+      const textLabel = document.createElement('span');
       row.className = 'checklist-row';
       checkbox.type = 'checkbox';
       checkbox.checked = item.checked;
       checkbox.setAttribute('aria-label', item.text + 'の完了状態');
-      input.type = 'text';
+      input.rows = 1;
       input.value = item.text;
       input.maxLength = 500;
+      input.enterKeyHint = 'enter';
       input.setAttribute('aria-label', 'チェック項目を編集');
       input.hidden = true;
       textButton.type = 'button';
       textButton.className = 'item-text';
-      textButton.textContent = item.text;
+      textLabel.textContent = item.text;
+      textButton.append(textLabel);
       textButton.addEventListener('click', () => {
         textButton.hidden = true;
         input.hidden = false;
+        resizeChecklistInput(input);
         input.focus();
         input.setSelectionRange(input.value.length, input.value.length);
       });
+      input.addEventListener('input', () => resizeChecklistInput(input));
       input.addEventListener('blur', () => {
-        textButton.textContent = openedNote.items[index].text;
+        textLabel.textContent = openedNote.items[index].text;
         input.hidden = true;
         textButton.hidden = false;
       });
       input.addEventListener('change', () => {
         const previous = openedNote.items[index].text;
-        const text = input.value.trim();
+        const text = input.value.replace(/\n/g, ' ').trim();
         if (!text || text === previous) {
           input.value = previous;
           return;
@@ -666,8 +817,29 @@
           input.value = previous;
         }
       });
+      onChecklistEnter(input, () => {
+        if (!input.value.trim()) return;
+        detailItemPosition = index + 1;
+        list.insertBefore(detailItemForm, row.nextElementSibling);
+        detailItemForm.hidden = false;
+        detailItemInput.focus();
+      });
       input.addEventListener('keydown', event => {
-        if (event.key === 'Enter' && !event.isComposing) input.blur();
+        if (event.isComposing) return;
+        if (event.key !== 'Backspace' || input.value.trim()) return;
+        event.preventDefault();
+        // Finish editing before deleting so blur and change still see this item.
+        input.blur();
+        const items = openedNote.items.filter((_, position) => position !== index);
+        if (!saveDetailItems(items)) return;
+        if (detailItemPosition !== null && index < detailItemPosition) detailItemPosition--;
+        renderDetailItems();
+        const adjacentRow = list.querySelectorAll('.checklist-row')[Math.max(0, index - 1)];
+        if (adjacentRow) {
+          adjacentRow.querySelector('.item-text').click();
+        } else {
+          (detailItemForm.hidden ? detailAddItem : detailItemInput).focus();
+        }
       });
       checkbox.addEventListener('pointerdown', event => {
         if (document.activeElement === input) event.preventDefault();
@@ -684,6 +856,7 @@
       row.append(checkbox, textButton, input);
       list.append(row);
     }
+    list.insertBefore(detailItemForm, list.children[detailItemPosition] ?? null);
   }
 
   function configureChecklistGestures(row, list, index, checkbox) {
@@ -725,7 +898,7 @@
         const dy = Math.abs(y - origin.y);
         if (Math.hypot(dx, dy) > 8) {
           clearTimeout(timer);
-          if (dx > dy * 1.5) swipeDistance = dx;
+          if (dx > dy * 1.5) swipeDistance = mouse || x < origin.x ? dx : 0;
           else if (mouse && dy > dx) startReorder();
           else finish(false);
         } else {
@@ -734,7 +907,7 @@
         if (!dragging) return;
       }
       target?.classList.remove('reorder-before', 'reorder-after');
-      const rows = Array.from(list.children);
+      const rows = Array.from(list.querySelectorAll('.checklist-row'));
       const candidate = rows.find(item => y < item.getBoundingClientRect().bottom) ?? rows.at(-1);
       target = candidate === row ? null : candidate;
       if (target) {
@@ -748,7 +921,7 @@
       origin = null;
       row.classList.remove('reorder-row');
       target?.classList.remove('reorder-before', 'reorder-after');
-      const targetIndex = Array.from(list.children).indexOf(target);
+      const targetIndex = Array.from(list.querySelectorAll('.checklist-row')).indexOf(target);
       target = null;
       if (dragging && drop) moveItem(targetIndex);
       if (!dragging && drop && swipeDistance >= 48) {
@@ -760,7 +933,7 @@
     }
 
     row.addEventListener('pointerdown', event => {
-      if (event.pointerType !== 'touch' && event.button === 0 && !event.target.matches('input')) {
+      if (event.pointerType !== 'touch' && event.button === 0 && !event.target.matches('input, textarea')) {
         event.target.setPointerCapture(event.pointerId);
         begin(event.clientX, event.clientY);
       }
@@ -777,7 +950,7 @@
     row.addEventListener('pointercancel', () => finish(false));
     row.addEventListener('lostpointercapture', () => finish(false));
     row.addEventListener('touchstart', event => {
-      if (event.touches.length !== 1 || event.target.matches('input')) return;
+      if (event.touches.length !== 1 || event.target.matches('input, textarea')) return;
       const touch = event.touches[0];
       begin(touch.clientX, touch.clientY);
     }, { passive: true });
@@ -831,10 +1004,15 @@
     detail.addEventListener('close', cleanup, { once: true });
   }
 
+  function applyPaperColor(element, index) {
+    const [, start, end, dark = false] = colors[index];
+    element.style.setProperty('--paper', start);
+    element.style.setProperty('--paper-end', end);
+    element.classList.toggle('dark-paper', dark);
+  }
+
   function paintDetail() {
-    const [, start, end] = colors[openedNote.color];
-    detail.style.setProperty('--paper', start);
-    detail.style.setProperty('--paper-end', end);
+    applyPaperColor(detail, openedNote.color);
     get('detail-text').textContent = openedNote.type === 'checklist' && openedNote.title === 'チェックリスト'
       ? ''
       : openedNote.title;
@@ -893,41 +1071,108 @@
   function renderFolders() {
     const list = get('folder-list');
     list.replaceChildren();
-    for (const folder of folders) {
+    if (!folders.length) {
+      const empty = document.createElement('p');
+      empty.textContent = 'タグはまだありません。';
+      list.append(empty);
+    }
+    for (const [index, folder] of folders.entries()) {
       const row = document.createElement('div');
       const name = document.createElement('input');
-      const rename = document.createElement('button');
       const deleteFolder = document.createElement('button');
+      const reorder = document.createElement('button');
       row.className = 'folder-row';
       name.value = folder.name;
       name.maxLength = 40;
       name.setAttribute('aria-label', folder.name + 'のタグ名');
-      rename.textContent = '変更';
-      deleteFolder.textContent = '削除';
-      rename.addEventListener('click', () => {
+      deleteFolder.type = reorder.type = 'button';
+      deleteFolder.className = 'folder-delete';
+      deleteFolder.textContent = '−';
+      deleteFolder.setAttribute('aria-label', folder.name + 'を削除');
+      reorder.className = 'folder-reorder';
+      reorder.textContent = '≡';
+      reorder.setAttribute('aria-label', folder.name + 'を移動（上下矢印キー）');
+      name.addEventListener('change', () => {
         const updated = folderName(name, folder.id);
-        if (updated && storeNotes(notes, folders.map(item => item.id === folder.id ? { ...item, name: updated } : item))) {
-          name.setAttribute('aria-label', updated + 'のタグ名');
-          renderTagFilter();
-        }
+        if (!updated) return;
+        if (!storeNotes(notes, folders.map(item => item.id === folder.id ? { ...item, name: updated } : item))) return;
+        name.value = updated;
+        name.setAttribute('aria-label', updated + 'のタグ名');
+        deleteFolder.setAttribute('aria-label', updated + 'を削除');
+        reorder.setAttribute('aria-label', updated + 'を移動（上下矢印キー）');
+        renderTagFilter();
+      });
+      name.addEventListener('keydown', event => {
+        if (event.key === 'Enter' && !event.isComposing) name.blur();
       });
       deleteFolder.addEventListener('click', () => {
-        if (!window.confirm('このタグを削除しますか？ 付箋は残ります。')) return;
-        const remaining = folders.filter(item => item.id !== folder.id);
-        const moved = notes.map(note => tagsOf(note).includes(folder.id)
-          ? { ...note, tagIds: tagsOf(note).filter(id => id !== folder.id) }
-          : note);
-        if (storeNotes(moved, remaining)) {
-          if (selectedTag === folder.id) selectedTag = '';
-          renderFolders();
-          renderTagFilter();
-          render();
-          (list.querySelector('input') ?? get('close-folders')).focus();
-        }
+        pendingTagDelete = folder.id;
+        const current = folders.find(item => item.id === pendingTagDelete);
+        get('tag-delete-heading').textContent = '「' + current.name + '」を削除しますか？';
+        tagDeleteConfirm.showModal();
       });
-      row.append(name, rename, deleteFolder);
+      configureFolderReorder(reorder, list, index);
+      row.append(deleteFolder, name, reorder);
       list.append(row);
     }
+  }
+
+  get('confirm-tag-delete').addEventListener('click', () => {
+    const tagId = pendingTagDelete;
+    tagDeleteConfirm.close();
+    const remaining = folders.filter(item => item.id !== tagId);
+    const moved = notes.map(note => tagsOf(note).includes(tagId)
+      ? { ...note, tagIds: tagsOf(note).filter(id => id !== tagId) }
+      : note);
+    if (!storeNotes(moved, remaining)) return;
+    if (selectedTag === tagId) selectedTag = '';
+    renderFolders();
+    renderTagFilter();
+    render();
+    (get('folder-list').querySelector('.folder-delete') ?? get('close-folder-editor')).focus();
+  });
+
+  function configureFolderReorder(handle, list, index) {
+    function move(targetIndex) {
+      if (targetIndex < 0 || targetIndex >= folders.length || targetIndex === index) return;
+      const reordered = [...folders];
+      const [folder] = reordered.splice(index, 1);
+      reordered.splice(targetIndex, 0, folder);
+      if (!storeNotes(notes, reordered)) return;
+      renderFolders();
+      renderTagFilter();
+      list.children[targetIndex].querySelector('.folder-reorder').focus({ preventScroll: true });
+    }
+
+    let target = null;
+    handle.addEventListener('pointerdown', event => {
+      if (event.isPrimary && event.button === 0) handle.setPointerCapture(event.pointerId);
+    });
+    handle.addEventListener('pointermove', event => {
+      if (!handle.hasPointerCapture(event.pointerId)) return;
+      target?.classList.remove('folder-drop-target');
+      target = Array.from(list.children).find(row => {
+        const bounds = row.getBoundingClientRect();
+        return event.clientY >= bounds.top && event.clientY < bounds.bottom;
+      });
+      target?.classList.add('folder-drop-target');
+    });
+    handle.addEventListener('pointerup', event => {
+      if (!handle.hasPointerCapture(event.pointerId)) return;
+      const targetIndex = Array.from(list.children).indexOf(target);
+      target?.classList.remove('folder-drop-target');
+      target = null;
+      move(targetIndex);
+    });
+    handle.addEventListener('lostpointercapture', () => {
+      target?.classList.remove('folder-drop-target');
+      target = null;
+    });
+    handle.addEventListener('keydown', event => {
+      if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+      event.preventDefault();
+      move(index + (event.key === 'ArrowUp' ? -1 : 1));
+    });
   }
 
   function addDraftTag() {
@@ -955,19 +1200,23 @@
     addDraftTag();
   });
   function openFolders(adding) {
-    get('folders-heading').textContent = adding ? 'タグを追加' : 'タグ管理';
+    foldersDialog.classList.toggle('tag-edit-sheet', !adding);
+    get('folders-heading').textContent = adding ? 'タグを追加' : 'タグの並び替え・編集';
     get('folder-list').hidden = adding;
+    get('folder-edit-help').hidden = adding;
     get('folder-form').hidden = !adding;
-    get('submit-folder').hidden = !adding;
+    get('folder-create-actions').hidden = !adding;
+    get('close-folder-editor').hidden = adding;
     get('new-folder').value = '';
     get('folder-message').hidden = true;
     if (!adding) renderFolders();
     foldersDialog.showModal();
-    if (adding) get('new-folder').focus();
+    (adding ? get('new-folder') : get('close-folder-editor')).focus();
   }
   get('manage-folders').addEventListener('click', () => openFolders(true));
   get('edit-folders').addEventListener('click', () => openFolders(false));
   get('close-folders').addEventListener('click', () => foldersDialog.close());
+  get('close-folder-editor').addEventListener('click', () => foldersDialog.close());
   get('folder-form').addEventListener('submit', event => {
     event.preventDefault();
     const input = get('new-folder');
@@ -1007,6 +1256,24 @@
     get('detail-palette').append(detailSwatch);
   });
   get('back').addEventListener('click', () => slideDetail(true));
+  let detailSwipeStart = null;
+  detail.addEventListener('touchstart', event => {
+    detailSwipeStart = event.touches.length === 1
+      ? event.touches[0] : null;
+  }, { passive: true });
+  detail.addEventListener('touchcancel', () => { detailSwipeStart = null; }, { passive: true });
+  detail.addEventListener('touchend', event => {
+    const start = detailSwipeStart;
+    detailSwipeStart = null;
+    if (!start || !detail.open || event.defaultPrevented) return;
+    const end = Array.from(event.changedTouches).find(touch => touch.identifier === start.identifier);
+    if (!end) return;
+    const distance = end.clientX - start.clientX;
+    const vertical = Math.abs(end.clientY - start.clientY);
+    if (distance < 48 || distance < vertical * 1.5) return;
+    if (event.cancelable) event.preventDefault();
+    slideDetail(true);
+  }, { passive: false });
   get('detail-memo').addEventListener('input', event => {
     const body = event.currentTarget.value;
     const saved = notes.some(note => note.id === openedNote.id);
@@ -1034,6 +1301,23 @@
     colorSheet.showModal();
   });
   get('close-colors').addEventListener('click', () => colorSheet.close());
+  let colorSwipeStart = null;
+  colorSheet.addEventListener('touchstart', event => {
+    colorSwipeStart = event.touches.length === 1 ? event.touches[0] : null;
+  }, { passive: true });
+  colorSheet.addEventListener('touchcancel', () => { colorSwipeStart = null; }, { passive: true });
+  colorSheet.addEventListener('touchend', event => {
+    const start = colorSwipeStart;
+    colorSwipeStart = null;
+    if (!start) return;
+    const end = Array.from(event.changedTouches).find(touch => touch.identifier === start.identifier);
+    if (!end) return;
+    const distanceY = end.clientY - start.clientY;
+    const distanceX = end.clientX - start.clientX;
+    if (distanceY < 60 || distanceY <= Math.abs(distanceX)) return;
+    event.preventDefault();
+    colorSheet.close();
+  }, { passive: false });
   colorSheet.addEventListener('click', event => {
     if (event.target !== colorSheet) return;
     const bounds = colorSheet.getBoundingClientRect();
@@ -1043,49 +1327,110 @@
     detail.close();
     edit(openedNote);
   });
-  get('detail-add-item').addEventListener('pointerdown', event => event.preventDefault());
-  get('detail-item-checked').addEventListener('pointerdown', event => event.preventDefault());
-  get('detail-item-form').addEventListener('submit', event => {
-    event.preventDefault();
-    const input = get('detail-item-text');
-    const checkbox = get('detail-item-checked');
-    const text = input.value.trim();
-    if (!text) {
-      const row = document.createElement('div');
-      const check = checkbox.cloneNode();
-      const draft = input.cloneNode();
-      row.className = 'detail-item-input';
-      check.removeAttribute('id');
-      check.checked = checkbox.checked;
-      draft.removeAttribute('id');
-      draft.value = '';
-      const commit = () => {
-        const value = draft.value.trim();
-        if (!value || !saveDetailItems([...openedNote.items, { text: value, checked: check.checked }])) return;
-        row.remove();
-        renderDetailItems();
-      };
-      row.addEventListener('focusout', event => {
-        if (!row.contains(event.relatedTarget)) commit();
-      });
-      check.addEventListener('pointerdown', event => event.preventDefault());
-      draft.addEventListener('keydown', event => {
-        if (event.key === 'Enter' && !event.isComposing) input.focus();
-      });
-      row.append(check, draft);
-      get('detail-empty-items').append(row);
-      checkbox.checked = false;
-    } else if (saveDetailItems([...openedNote.items, { text, checked: checkbox.checked }])) {
-      input.value = '';
-      checkbox.checked = false;
-      renderDetailItems();
+  function resizeChecklistInput(input) {
+    if (CSS.supports('field-sizing', 'content')) return;
+    input.style.height = 'auto';
+    input.style.height = input.scrollHeight + 'px';
+  }
+
+  function onChecklistEnter(input, next) {
+    function handleEnter(event) {
+      if (event.isComposing) return;
+      event.preventDefault();
+      if (!event.repeat) next();
     }
-    input.focus();
+    input.addEventListener('keydown', event => {
+      if (event.key === 'Enter') handleEnter(event);
+    });
+    input.addEventListener('beforeinput', event => {
+      if (event.inputType === 'insertLineBreak') handleEnter(event);
+    });
+  }
+
+  function prepareDetailItemInput() {
+    const value = detailItemInput.value;
+    const markerIndex = value.indexOf(emptyChecklistMarker);
+    const text = value.replace(emptyChecklistMarker, '');
+    // Keep one invisible character so iOS can issue a delete on the empty row.
+    if (!text) {
+      detailItemInput.value = emptyChecklistMarker;
+      detailItemInput.setSelectionRange(1, 1);
+    } else if (markerIndex !== -1) {
+      const caret = detailItemInput.selectionStart;
+      const position = caret - Number(caret > markerIndex);
+      detailItemInput.value = text;
+      detailItemInput.setSelectionRange(position, position);
+    }
+    resizeChecklistInput(detailItemInput);
+  }
+
+  function dismissEmptyDetailItem(event) {
+    if (event.isComposing || detailItemInput.value.replace(emptyChecklistMarker, '').trim()) return;
+    event.preventDefault();
+    detailItemInput.value = '';
+    detailItemCheckbox.checked = false;
+    const previousItem = detailItemForm.previousElementSibling?.querySelector('.item-text');
+    if (previousItem) {
+      previousItem.click();
+    } else {
+      detailAddItem.focus();
+    }
+    detailItemForm.hidden = true;
+  }
+
+  detailItemInput.addEventListener('focus', prepareDetailItemInput);
+  detailItemInput.addEventListener('compositionend', prepareDetailItemInput);
+  detailItemInput.addEventListener('input', event => {
+    if (!event.isComposing) prepareDetailItemInput();
   });
+  detailItemInput.addEventListener('beforeinput', event => {
+    if (event.inputType === 'deleteContentBackward') dismissEmptyDetailItem(event);
+  });
+  detailItemInput.addEventListener('keydown', event => {
+    if (event.key === 'Backspace') dismissEmptyDetailItem(event);
+  });
+  onChecklistEnter(detailItemInput, () => detailItemForm.requestSubmit());
+  detailAddItem.addEventListener('pointerdown', event => event.preventDefault());
+  detailAddItem.addEventListener('click', event => {
+    if (!detailItemForm.hidden) return;
+    event.preventDefault();
+    detailItemPosition = null;
+    get('detail-items').append(detailItemForm);
+    detailItemForm.hidden = false;
+    detailItemInput.focus();
+  });
+  detailItemCheckbox.addEventListener('pointerdown', event => event.preventDefault());
+  detailItemForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (detailItemForm.hidden) return;
+    const text = detailItemInput.value.replace(emptyChecklistMarker, '').replace(/\n/g, ' ').trim();
+    if (text) {
+      const items = [...openedNote.items];
+      items.splice(detailItemPosition ?? items.length, 0, { text, checked: detailItemCheckbox.checked });
+      if (saveDetailItems(items)) {
+        if (detailItemPosition !== null) detailItemPosition++;
+        detailItemInput.value = '';
+        detailItemCheckbox.checked = false;
+        renderDetailItems();
+      }
+    }
+    prepareDetailItemInput();
+    detailItemInput.focus();
+  });
+  const detailTextSizes = [
+    { label: '小', scale: '0.85' },
+    { label: '中', scale: '1' },
+    { label: '大', scale: '1.25' }
+  ];
+  let detailTextSizeIndex = 1;
   get('detail-size').addEventListener('click', event => {
-    const enlarged = event.currentTarget.getAttribute('aria-pressed') !== 'true';
-    event.currentTarget.setAttribute('aria-pressed', String(enlarged));
-    detail.style.setProperty('--text-scale', enlarged ? '1.25' : '1');
+    detailTextSizeIndex = (detailTextSizeIndex + 1) % detailTextSizes.length;
+    const { label, scale } = detailTextSizes[detailTextSizeIndex];
+    event.currentTarget.setAttribute('aria-label', '文字サイズ ' + label);
+    detail.style.setProperty('--text-scale', scale);
+    for (const input of get('detail-items').querySelectorAll('textarea:not([hidden])')) {
+      if (input.getClientRects().length) resizeChecklistInput(input);
+    }
   });
   get('detail-delete').addEventListener('click', () => {
     if (!notes.some(note => note.id === openedNote.id)) {
@@ -1124,10 +1469,39 @@
     message.hidden = false;
   });
   search.addEventListener('input', render);
-  sort.addEventListener('change', render);
-  get('settings').addEventListener('click', event => {
-    const open = get('toolbar').classList.toggle('open');
-    event.currentTarget.setAttribute('aria-expanded', String(open));
+  function setSearchOpen(open) {
+    get('settings').hidden = open;
+    get('open-search').hidden = open;
+    get('search-field').hidden = !open;
+    get('close-search').hidden = !open;
+    if (open) {
+      search.focus();
+    } else {
+      search.value = '';
+      render();
+      get('open-search').focus();
+    }
+  }
+  get('open-search').addEventListener('click', () => setSearchOpen(true));
+  get('close-search').addEventListener('click', () => setSearchOpen(false));
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || event.isComposing) return;
+    event.preventDefault();
+    setSearchOpen(false);
+  });
+  const tagDrawer = get('list-settings');
+  get('settings').addEventListener('click', () => {
+    tagDrawer.showModal();
+    get('settings').setAttribute('aria-expanded', 'true');
+  });
+  tagDrawer.addEventListener('close', () => {
+    get('settings').setAttribute('aria-expanded', 'false');
+    get('settings').focus({ preventScroll: true });
+  });
+  tagDrawer.addEventListener('click', event => {
+    if (event.target !== tagDrawer) return;
+    const { left, right } = tagDrawer.getBoundingClientRect();
+    if (event.clientX < left || event.clientX > right) tagDrawer.close();
   });
   function createNote(type) {
     const now = Date.now();
@@ -1147,7 +1521,7 @@
 
   get('add').addEventListener('click', () => createNote('memo'));
   get('create-checklist').addEventListener('click', () => createNote('checklist'));
-  get('add-item').addEventListener('click', () => addDraftItem().focus());
+  get('add-item').addEventListener('click', () => focusNewDraftItem());
   get('cancel').addEventListener('click', () => dialog.close());
   remove.addEventListener('click', () => {
     if (active && window.confirm('この付箋を削除しますか？')) save(notes.filter(note => note.id !== active.id));
